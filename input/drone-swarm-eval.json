@@ -1,0 +1,373 @@
+{
+  "schema": {
+    "version": 1,
+    "generated": "2026-12-14T15:24:00+08:00",
+    "kind": "code-evaluation-handoff",
+    "purpose": "Self-contained, executable handoff for the drone-swarm dispatch + path-planning prototype. Contains verdict, verified code facts, measured runs, gaps, defects with repro, and a phased backlog with acceptance criteria. Intended to be fed as input context to another agent or session.",
+    "consumers": [
+      "another AI session picking up the work",
+      "human reviewing the plan",
+      "future diff baseline (keep ids stable; diff against ids, not text)"
+    ],
+    "companions": {
+      "full_report": null,
+      "full_report_note": "The long-form report was not retained in the repo. This file is self-contained: measured_runs + defects[].root_cause/repro + roadmap acceptance cover everything it said.",
+      "reference_pool": "input/drone-swarm-refs.json",
+      "declared_scope": "IMPLEMENTATION_PLAN.md",
+      "readme": "README.md"
+    },
+    "maintenance": "When code changes, update code_facts.loc, measured_runs, defects[].status and next_actions[].status. Never renumber ids; add suffixes (-b) instead."
+  },
+
+  "verdict": {
+    "completion_vs_own_v1_scope": "~95%",
+    "completion_vs_reference_pool_scope": "~30%",
+    "one_line": "A self-consistent v1 algorithm prototype (online requests + centralized Hungarian dispatch + space-time A* with vertex/edge reservations + metrics + SVG). Fully delivers its own v1 scope; covers ~30% of the topic described by the reference pool.",
+    "uses_opensource": false,
+    "third_party_dependencies": 0,
+    "reference_items_integrated": "0 of 39",
+    "biggest_risk": "The 'zero conflict' claim is not guaranteed: a reproducible same-cell collision exists (D1), and the planner's failure path makes runtime explode at scale (D2).",
+    "biggest_opportunity": "The dependency-free grid prototype is a fast A/B sandbox (0.12 s default run); keep it and add comparability (benchmark loader) + lifelong-dispatch semantics before touching any physics engine."
+  },
+
+  "code_facts": {
+    "repo_root": "E:/桌面/滴滴打车仿真",
+    "language": "Python 3.10",
+    "dependencies": [],
+    "tests": {
+      "command": "python -m unittest discover -s tests -v",
+      "count": 4,
+      "status": "passing",
+      "runtime_s": 0.08
+    },
+    "entrypoints": {
+      "cli": "python run_simulation.py [--width --height --drones --ticks --arrival-rate --seed --output]",
+      "programmatic": "drone_swarm_sim.simulation.run_simulation(SimulationConfig) -> dict"
+    },
+    "vcs": "none",
+    "license": "none",
+    "packaging": "none",
+    "modules": [
+      {"path": "drone_swarm_sim/models.py", "loc": 46, "role": "Task / Drone / SimulationConfig dataclasses"},
+      {"path": "drone_swarm_sim/grid.py", "loc": 53, "role": "4-connected grid, BFS shortest path, demo_grid procedural map"},
+      {"path": "drone_swarm_sim/dispatch.py", "loc": 79, "role": "hand-rolled Hungarian assignment + waiting-age bonus"},
+      {"path": "drone_swarm_sim/planner.py", "loc": 95, "role": "prioritized space-time A*, vertex + edge-swap reservations, failure fallback"},
+      {"path": "drone_swarm_sim/simulation.py", "loc": 162, "role": "tick loop, request generation, state machine, metrics"},
+      {"path": "drone_swarm_sim/visualize.py", "loc": 82, "role": "dependency-free SVG dashboard"},
+      {"path": "drone_swarm_sim/main.py", "loc": 34, "role": "CLI argparse + output writing"},
+      {"path": "tests/test_simulation.py", "loc": 52, "role": "4 unit tests"},
+      {"path": "run_simulation.py", "loc": 3, "role": "thin wrapper"}
+    ],
+    "key_symbols": {
+      "dispatch.assign_tasks": "dispatch.py:58",
+      "dispatch._hungarian": "dispatch.py:9 (equivalent to cp-algorithms/e-maxx formulation; no attribution comment)",
+      "planner.plan_path": "planner.py:15",
+      "planner.plan_fleet": "planner.py:64",
+      "simulation.run_simulation": "simulation.py:57",
+      "simulation._make_drones": "simulation.py:28",
+      "simulation._count_trajectory_conflicts": "simulation.py:158",
+      "grid.demo_grid": "grid.py:53"
+    },
+    "defaults": {
+      "grid": "16x12",
+      "drones": 5,
+      "ticks": 240,
+      "arrival_rate": 0.12,
+      "seed": 7,
+      "planning_horizon": "max(40, 3*(w+h) + 4*drone_count)  # simulation.py:71"
+    }
+  },
+
+  "measured_runs": {
+    "method": "run_simulation() in-process, wall clock, single seed, no concurrency. Reproducible: rerun with the same config.",
+    "fields": {
+      "wall_s": "wall clock seconds",
+      "arrivals": "generated_tasks",
+      "done": "completed_tasks",
+      "rate": "completion_rate",
+      "wait": "mean_pickup_response_time (completed tasks only)",
+      "eff": "path_efficiency",
+      "fails": "route_planning_failures (counts drone-ticks, see D6)",
+      "conf": "trajectory_conflicts",
+      "stuck": "tasks without completion_time at end of run (in_flight = picked up but not delivered)"
+    },
+    "runs": [
+      {"id": "R1", "cfg": {"w": 16, "h": 12, "drones": 5, "ticks": 240, "rate": 0.12, "seed": 7}, "wall_s": 0.12, "arrivals": 34, "done": 30, "rate": 0.8824, "wait": 7.67, "eff": 0.9885, "fails": 0, "conf": 0, "stuck": 4, "in_flight": 2, "note": "default config, matches outputs/simulation_result.json"},
+      {"id": "R2", "cfg": {"w": 16, "h": 12, "drones": 5, "ticks": 400, "rate": 0.12, "seed": 7}, "wall_s": 0.18, "arrivals": 55, "done": 51, "rate": 0.9273, "wait": 6.8, "eff": 0.9902, "fails": 0, "conf": 0, "stuck": 4, "in_flight": 4},
+      {"id": "R3", "cfg": {"w": 16, "h": 12, "drones": 10, "ticks": 400, "rate": 0.12, "seed": 7}, "wall_s": 7.63, "arrivals": 55, "done": 52, "rate": 0.9455, "wait": 4.96, "eff": 0.9807, "fails": 72, "conf": 0, "stuck": 3, "in_flight": 3, "note": "50x slower than R2 with 2x drones, same workload"},
+      {"id": "R4", "cfg": {"w": 16, "h": 12, "drones": 5, "ticks": 400, "rate": 0.3, "seed": 7}, "wall_s": 1.48, "arrivals": 140, "done": 124, "rate": 0.8857, "wait": 25.76, "eff": 0.9884, "fails": 12, "conf": 0, "stuck": 16, "in_flight": 2},
+      {"id": "R5", "cfg": {"w": 16, "h": 12, "drones": 10, "ticks": 400, "rate": 0.3, "seed": 7}, "wall_s": 16.53, "arrivals": 140, "done": 133, "rate": 0.95, "wait": 6.5, "eff": 0.9699, "fails": 156, "conf": 1, "stuck": 7, "in_flight": 5, "note": "REPRODUCES D1: collision at t=241, cell (4,0), drones 3 and 5"},
+      {"id": "R6", "cfg": {"w": 16, "h": 12, "drones": 5, "ticks": 400, "rate": 0.6, "seed": 7}, "wall_s": 2.38, "arrivals": 248, "done": 161, "rate": 0.6492, "wait": 64.58, "eff": 0.9938, "fails": 7, "conf": 0, "stuck": 87, "in_flight": 5, "note": "queue explosion: no admission control, no repositioning"},
+      {"id": "R7", "cfg": {"w": 16, "h": 12, "drones": 10, "ticks": 400, "rate": 0.6, "seed": 7}, "wall_s": 6.16, "arrivals": 248, "done": 236, "rate": 0.9516, "wait": 14.25, "eff": 0.9781, "fails": 52, "conf": 0, "stuck": 12, "in_flight": 4},
+      {"id": "R8", "cfg": {"w": 30, "h": 20, "drones": 10, "ticks": 300, "rate": 0.3, "seed": 3}, "wall_s": 25.6, "arrivals": 84, "done": 75, "rate": 0.8929, "wait": 12.07, "eff": 0.997, "fails": 45, "conf": 0, "stuck": 9, "in_flight": 3},
+      {"id": "R9", "cfg": {"w": 30, "h": 20, "drones": 20, "ticks": 300, "rate": 0.3, "seed": 3}, "wall_s": 141.04, "arrivals": 84, "done": 74, "rate": 0.881, "wait": 8.58, "eff": 0.9966, "fails": 200, "conf": 0, "stuck": 10, "in_flight": 9, "note": "D2: 5.5x slower than R8 with 2x drones, driven by failure-triggered full-fleet replans"},
+      {"id": "R10", "cfg": {"w": 30, "h": 20, "drones": 20, "ticks": 300, "rate": 0.6, "seed": 3}, "wall_s": 29.87, "arrivals": 187, "done": 164, "rate": 0.877, "wait": 12.72, "eff": 0.9799, "fails": 37, "conf": 0, "stuck": 23, "in_flight": 13},
+      {"id": "R11", "cfg": {"w": 40, "h": 30, "drones": 20, "ticks": 250, "rate": 0.5, "seed": 3}, "wall_s": 4.17, "arrivals": 135, "done": 108, "rate": 0.8, "wait": 20.53, "eff": 0.9854, "fails": 0, "conf": 0, "stuck": 27, "in_flight": 17, "note": "same fleet size as R9 on a roomier map with 0 failures -> 34x faster: cost is failure-driven, not A* itself"}
+    ],
+    "profile": {
+      "config": "30x20, 10 drones, 120 ticks, rate 0.3, seed 3",
+      "wall_s": 21.87,
+      "plan_fleet_s": 21.64,
+      "plan_path_s": 21.4,
+      "plan_path_calls": 863,
+      "python_function_calls": 47443297,
+      "reading": "A* plus dict-based reservation lookups dominate; per-tick replanning and the failure loop are the multipliers."
+    }
+  },
+
+  "coverage": [
+    {"dimension": "business loop (arrive -> assign -> pickup -> deliver -> metrics)", "score": 0.9, "evidence": "simulation.py full state machine + JSON/SVG outputs", "gaps": ["no deadline", "completion rate depends on run length"]},
+    {"dimension": "task allocation", "score": 0.7, "evidence": "dispatch.py Hungarian, cost = distance - waiting-age bonus (dispatch.py:70)", "gaps": ["no time windows", "no capacity", "no ridepooling", "no reassignment", "no repositioning"], "refs_items": ["scipy-hungarian", "or-tools", "pyvrp", "vroom"]},
+    {"dimension": "multi-agent path planning", "score": 0.55, "evidence": "planner.py space-time A* with wait actions", "gaps": ["4-connected grid only", "no kinodynamics", "no trajectory smoothing", "no 3D / altitude layers"], "refs_items": ["ego-planner", "ego-planner-swarm", "fast-planner", "ompl", "mav-trajectory-generation"]},
+    {"dimension": "conflict resolution", "score": 0.5, "evidence": "vertex + edge-swap reservations, independently recounted by _count_trajectory_conflicts", "gaps": ["reservations can be overwritten (D1)", "no deadlock detection", "no priority escalation"], "refs_items": ["mader", "ego-planner-swarm"]},
+    {"dimension": "continuous-arrival / rolling horizon (RHCR semantics)", "score": 0.3, "evidence": "full replan every tick", "gaps": ["no deadline", "no commitment window", "no timeout-based release", "no PPS-style scheduling"], "refs_items": ["rhcr"]},
+    {"dimension": "benchmark comparability", "score": 0.0, "evidence": "map comes from grid.demo_grid only", "gaps": ["no movingai .map/.scen loader", "no scenario file", "cannot quote comparable numbers"], "refs_items": ["mapf-benchmarks", "movingai"]},
+    {"dimension": "simulation fidelity", "score": 0.05, "evidence": "abstract grid, 1 cell/tick, no physics", "gaps": ["no dynamics", "no ROS", "no autopilot"], "refs_items": ["gym-pybullet-drones", "px4-autopilot", "gz-sim", "crazyswarm2"]},
+    {"dimension": "learned dispatch", "score": 0.0, "evidence": "none", "gaps": ["no env API", "no training loop"], "refs_items": ["pettingzoo", "marllib", "mappo-on-policy", "rl4co"]},
+    {"dimension": "hardware path", "score": 0.0, "evidence": "none", "gaps": ["no MAVLink", "no command interface"], "refs_items": ["mavros", "mavsdk", "ardupilot"]},
+    {"dimension": "engineering hygiene", "score": 0.15, "evidence": "4 unit tests, CLI, deterministic seeding", "gaps": ["no git", "no LICENSE", "no packaging", "no CI", "no scenario library"]}
+  ],
+
+  "defects": [
+    {
+      "id": "D1",
+      "severity": "critical",
+      "status": "open",
+      "title": "Same-cell collision: start==goal route bypasses and then overwrites reservations",
+      "where": ["planner.py:25-26", "planner.py:97-99", "dispatch.py:58-85"],
+      "symptom": "trajectory_conflicts == 1 in a normal run; two drones occupy the same cell at the same tick.",
+      "repro": {
+        "command": "python -c \"from drone_swarm_sim.models import SimulationConfig as C; from drone_swarm_sim.simulation import run_simulation; print(run_simulation(C(drone_count=10, arrival_rate=0.3, ticks=400, seed=7))['summary']['trajectory_conflicts'])\"",
+        "expected": 0,
+        "actual": 1,
+        "location": "t=241, cell (4,0), drones 3 and 5"
+      },
+      "root_cause": "At tick 240 idle drone 5 is assigned a task whose origin is its own cell. plan_path returns [start]*(horizon+1) immediately for start==goal without consulting the reservation tables. plan_fleet then writes vertices[(t, goal)] = drone_id for all t, silently overwriting the reservation that drone 3 already holds (drone 3 was planned first because of priority ordering). Both drones then legally step into (4,0).",
+      "fix": [
+        "Seed the reservation table with all drones that will not move this tick (idle, failed, start==goal) BEFORE planning any mover.",
+        "In plan_path, the start==goal branch must verify the cell is unclaimed for t=1..horizon and return None otherwise.",
+        "Forbid overwriting another drone's reservation when inserting a route; treat it as a planning failure of the later drone."
+      ],
+      "acceptance": "Randomized sweep (20 seeds x 3 configs) asserts tick-level no two drones share a cell and no edge swap; conflicts == 0 for every run."
+    },
+    {
+      "id": "D2",
+      "severity": "high",
+      "status": "open",
+      "title": "Failure path replans the whole fleet, superlinear blowup",
+      "where": ["planner.py:75-104", "simulation.py:90-91"],
+      "symptom": "30x20 with 20 drones takes 141 s / 300 ticks; 30x20 with 10 drones takes 25.6 s; 40x30 with 20 drones and 0 failures takes 4.17 s.",
+      "root_cause": "Each newly failed drone restarts plan_fleet from scratch (while True at planner.py:75), and every tick already replans every active drone from its current cell.",
+      "fix": [
+        "Replan only invalidated drones; reuse the remainder of last tick's plan.",
+        "Restrict failure retries to the conflicting subset instead of the full fleet.",
+        "Precompute static grid neighbors and free masks; replace dict reservations with per-tick arrays."
+      ],
+      "acceptance": "30x20 / 20 drones / 300 ticks < 10 s wall clock, with identical metrics on the fixed benchmark trace."
+    },
+    {
+      "id": "D3",
+      "severity": "high",
+      "status": "open",
+      "title": "No admission control or backpressure under load",
+      "where": ["simulation.py:77-90", "dispatch.py:58-85"],
+      "symptom": "rate=0.6 with 5 drones: completion 64.9%, mean pickup wait 64.6 ticks, 87 requests stuck; idle drones never reposition.",
+      "fix": [
+        "Add per-request deadline and report completion within deadline.",
+        "Add idle rebalancing toward waiting-request demand (centroid or hot-cell map).",
+        "Report queue length and wait percentiles over time."
+      ],
+      "acceptance": "At rate=0.6 / 5 drones, mean wait and P95 wait decrease monotonically as fleet size grows from 5 to 10 to 20 on the same request trace."
+    },
+    {
+      "id": "D4",
+      "severity": "medium",
+      "status": "open",
+      "title": "Task never released once bound to a drone",
+      "where": ["simulation.py:92-110", "tests/test_simulation.py:33-44"],
+      "symptom": "In the 2x1 corridor test both drones fail forever and both tasks never complete; the test enshrines this as correct behavior.",
+      "fix": ["Release a task back to the queue after N ticks without progress; allow reassignment or cancellation; expose a metric for released tasks."],
+      "acceptance": "Corridor scenario terminates with tasks either completed or explicitly cancelled, and the capacity loss is visible in metrics."
+    },
+    {
+      "id": "D5",
+      "severity": "medium",
+      "status": "open",
+      "title": "Fleet layout hardcoded to the x=0 column",
+      "where": ["simulation.py:28-36"],
+      "symptom": "A 12-row map raises ValueError for drone_count >= 13 regardless of grid size.",
+      "fix": ["Place drones on free cells by spacing or seed; validate against free-cell count, not column height."],
+      "acceptance": "drone_count = 40 runs on a 30x20 map."
+    },
+    {
+      "id": "D6",
+      "severity": "medium",
+      "status": "open",
+      "title": "route_planning_failures counts drone-ticks, not failure events",
+      "where": ["simulation.py:91"],
+      "symptom": "200 'failures' reported for a run where far fewer distinct failure events occurred; misreads as planner quality.",
+      "fix": ["Record failure events with (drone, tick, task, goal) and expose both counts."],
+      "acceptance": "Summary contains failure_events and failure_drone_ticks separately."
+    },
+    {
+      "id": "D7",
+      "severity": "medium",
+      "status": "open",
+      "title": "Metrics are not decision-grade",
+      "where": ["simulation.py:116-139"],
+      "symptom": "Completion rate depends on horizon length; path efficiency is computed only over completed tasks (survivorship bias); no P95 wait, utilization, deadhead distance, or reassignment count.",
+      "fix": ["Introduce deadline-based completion; split deadhead vs loaded distance; add P50/P95 wait, per-drone utilization, reassignment count."],
+      "acceptance": "summary schema documented and asserted by a schema test."
+    },
+    {
+      "id": "D8",
+      "severity": "medium",
+      "status": "open",
+      "title": "No scenario or benchmark input",
+      "where": ["grid.py:53-64", "simulation.py:66"],
+      "symptom": "Map and requests cannot be injected; results are not comparable across runs, seeds, or with published MAPF numbers.",
+      "fix": ["Scenario JSON (map, drones, request trace, horizon); optional movingai .map/.scen loader; CLI --scenario."],
+      "acceptance": "Two independent processes on the same scenario file produce byte-identical summary and tasks."
+    },
+    {
+      "id": "D9",
+      "severity": "medium",
+      "status": "open",
+      "title": "No deadlock detection or resolution",
+      "where": ["planner.py:64-104"],
+      "symptom": "Mutually blocking pairs fail and stay stationary indefinitely; no priority escalation, no retry policy.",
+      "fix": ["Detect cycles in the wait-for graph; raise priority or force a detour; fall back to reassignment (D4)."],
+      "acceptance": "A designed deadlock scenario resolves within K ticks with no collision."
+    },
+    {
+      "id": "D10",
+      "severity": "low",
+      "status": "open",
+      "title": "No VCS, licence, packaging or CI",
+      "where": ["repo root"],
+      "symptom": "Cannot pin versions or attribute adopted open-source code later.",
+      "fix": ["git init, LICENSE, pyproject.toml, one CI job running the unittest command."],
+      "acceptance": "Fresh clone installs and tests in one command."
+    }
+  ],
+
+  "roadmap": {
+    "gate": {
+      "question": "Which branch is the target?",
+      "options": {
+        "A": "algorithm comparison (stay Python, add benchmark + dispatch policy comparison) - RECOMMENDED first",
+        "B": "physical rehearsal (replace base with PX4 SITL + gz-sim, or gym-pybullet-drones first)",
+        "C": "learned dispatch (wrap env in PettingZoo, train MARLlib/MAPPO baseline)"
+      },
+      "rule": "A is a prerequisite for B and C: without a trustworthy dispatch baseline, B and C have no reference to beat.",
+      "blocking": true
+    },
+    "phases": [
+      {
+        "id": "P0",
+        "name": "make current claims trustworthy",
+        "effort": "1-2 days",
+        "depends_on": [],
+        "tasks": [
+          {"id": "P0.1", "action": "Fix D1 (three edits in planner.py) and add randomized no-collision sweep", "files": ["planner.py", "tests/test_simulation.py"], "done_when": "20 seeds x 3 configs, conflicts == 0"},
+          {"id": "P0.2", "action": "Scenario file format + loader + --scenario CLI flag (D8)", "files": ["main.py", "simulation.py"], "done_when": "same scenario file -> identical summary in two processes"},
+          {"id": "P0.3", "action": "Metrics rewrite: deadline, P50/P95 wait, utilization, deadhead vs loaded, reassignment count (D7)", "files": ["simulation.py", "visualize.py"], "done_when": "schema test passes; old keys documented or migrated"},
+          {"id": "P0.4", "action": "Task timeout/release (D4)", "files": ["simulation.py", "dispatch.py"], "done_when": "corridor scenario terminates without permanent capacity loss"},
+          {"id": "P0.5", "action": "Fix fleet layout (D5) and failure counting (D6)", "files": ["simulation.py"], "done_when": "40 drones on 30x20 runs; failure_events reported separately"},
+          {"id": "P0.6", "action": "Cap the failure replan loop: retry only the conflicting subset, cap rounds per tick (D2, shallow fix)", "files": ["planner.py"], "done_when": "30x20/20 drones/300 ticks under 20 s with unchanged metrics on the fixed trace"}
+        ]
+      },
+      {
+        "id": "P1",
+        "name": "make dispatch defensible",
+        "effort": "~1 week",
+        "depends_on": ["P0"],
+        "tasks": [
+          {"id": "P1.1", "action": "Policy comparison harness: greedy nearest / Hungarian / CP-SAT / auction on one fixed trace", "files": ["dispatch.py", "simulation.py", "tests/"], "done_when": "table of completion, P95 wait, deadhead ratio per policy"},
+          {"id": "P1.2", "action": "Commitment window so assignments are not re-decided every tick", "files": ["dispatch.py", "simulation.py"], "done_when": "reassignment count drops without regression in completion/P95"},
+          {"id": "P1.3", "action": "Idle repositioning toward demand (D3)", "files": ["simulation.py"], "done_when": "rate=0.6, 5 drones: P95 wait improves vs baseline"}
+        ]
+      },
+      {
+        "id": "P2",
+        "name": "make planning defensible",
+        "effort": "2-4 weeks",
+        "depends_on": ["P1"],
+        "tasks": [
+          {"id": "P2.1", "action": "Incremental planning + plan reuse + conflict-subset retry (D2)", "files": ["planner.py"], "done_when": "30x20/20 drones/300 ticks < 10 s, identical metrics"},
+          {"id": "P2.2", "action": "movingai .map/.scen loader and a published-instance suite", "files": ["grid.py", "new: benchmarks/"], "done_when": "at least one standard map runs end-to-end and is quotable"},
+          {"id": "P2.3", "action": "Altitude-layer deconfliction (cheap 3D approximation)", "files": ["models.py", "planner.py"], "done_when": "a head-on corridor resolves in bounded time with 0 collisions"},
+          {"id": "P2.4", "action": "Deadlock detection/resolution (D9)", "files": ["planner.py"], "done_when": "designed deadlock resolves within K ticks"}
+        ]
+      },
+      {
+        "id": "P3",
+        "name": "branch out (after gate)",
+        "effort": "1-2 months",
+        "depends_on": ["P2", "gate"],
+        "tasks": [
+          {"id": "P3.B", "action": "gym-pybullet-drones 5-drone takeoff/hover/waypoint; grid path -> waypoints", "done_when": "closed loop tracks a 3-waypoint mission"},
+          {"id": "P3.C", "action": "PettingZoo parallel_env wrapper + MARLlib/MAPPO baseline vs P1 rules", "done_when": "learner beats or explains gap to rules on same trace"}
+        ]
+      }
+    ]
+  },
+
+  "oss_policy": {
+    "current": {"dependencies": 0, "items_integrated": 0, "attribution_gaps": ["dispatch.py:9 Hungarian equals cp-algorithms/e-maxx formulation with no source comment"]},
+    "layers": {
+      "reference_only": "Read the code/paper, copy the idea, do not link. Cost: comprehension. Use for C++/ROS1 research repos.",
+      "tool_process": "Call as a process or library behind a thin adapter. Cost: version + serialization. Use for solvers and data formats.",
+      "base": "Replace the simulator wholesale; this code becomes the upstream mission planner. Cost: rewrite. Only when the goal is physical flight."
+    },
+    "decisions": [
+      {"item": "scipy-hungarian", "decision": "adopt_later", "when": "assignment matrices exceed ~100x100", "how": "tool_process; keep the hand-rolled path for zero-dep runs; add an equality test on cost", "risk": "pulls in NumPy, breaks the zero-dependency property"},
+      {"item": "or-tools", "decision": "adopt_later", "when": "time windows, capacity or pooling appear (P1)", "how": "offline optimal upper bound for small instances (<200 tasks); never in the online loop", "risk": "modelling effort; seconds-scale solve, not millisecond dispatch"},
+      {"item": "mapf-benchmarks", "decision": "adopt_now", "when": "P0/P2", "how": "parse .map/.scen only; unify 8-connected benchmark grids with the 4-connected model", "risk": "it is a dataset, not a library; no runtime support"},
+      {"item": "rhcr", "decision": "reference_only", "how": "port PPS + rolling horizon + deadline semantics into the Python planner; do not link C++", "risk": "standalone C++ build; lifelong MAPF semantics are easy to get subtly wrong"},
+      {"item": "mader", "decision": "reference_only", "how": "adopt deadlock detection + priority escalation + fallback policy only", "risk": "ROS1 era; no ROS1 in new work"},
+      {"item": "ego-planner-swarm", "decision": "reference_only", "how": "study decentralized structure (neighbor trajectories only)", "risk": "ROS1 + ESDF/perception assumptions incompatible with the grid abstraction"},
+      {"item": "gym-pybullet-drones", "decision": "adopt_later", "when": "branch B starts", "how": "validate grid path -> feasible trajectory with 5 drones", "risk": "physics parameters diverge from real hardware; low real-time factor for large fleets"},
+      {"item": "px4-autopilot", "decision": "adopt_later", "when": "real hardware is confirmed", "how": "PX4 SITL + gz-sim + MAVROS/MAVSDK, ROS2 generation (crazyswarm2 as layout reference)", "risk": "classic vs gz-sim incompatibility; NED/ENU frame bugs; needs use_sim_time"},
+      {"item": "pettingzoo", "decision": "adopt_later", "when": "branch C", "how": "wrap the tick loop as parallel_env; observation = own state + queue summary", "risk": "reward design dominates results more than algorithm choice"},
+      {"item": "vroom", "decision": "defer", "how": "service-style routing if fleet + time windows + pooling become central", "risk": "ground-vehicle road-network assumptions"},
+      {"item": "pyvrp", "decision": "defer", "risk": "same as vroom"},
+      {"item": "airsim", "decision": "avoid", "why": "reference pool explicitly warns: weak multi-vehicle support, slowed maintenance"},
+      {"item": "webots", "decision": "avoid", "why": "general robotics simulator, not high-fidelity flight dynamics"}
+    ],
+    "rules": [
+      "Check the licence of every adopted project before vendoring; several research repos carry non-commercial clauses.",
+      "Pin commit hashes or versions and record why; these repos drift.",
+      "Never mix ROS1 and ROS2; new work targets ROS2.",
+      "Write NED/FRD <-> ENU/FLU conversion as asserted functions with tests; this is the most frequent failure mode.",
+      "Do not vendor whole repos; take one layer (parser, solver, algorithm semantics) behind an adapter.",
+      "When adopting, run old-vs-new on one fixed trace and assert metric compatibility before deleting the old path."
+    ]
+  },
+
+  "invariants": [
+    "Any configuration must yield trajectory_conflicts == 0. A nonzero value is a bug in the model, never a property of the workload.",
+    "A seeded run must be byte-identical in summary and tasks across processes.",
+    "No drone may hold a task it cannot ever reach without a release/timeout path.",
+    "A plan must be collision-free against every other drone's plan for the full horizon, including stationary drones.",
+    "A tick advances a drone by at most one cell; reserving and executing must use the same time index."
+  ],
+
+  "open_decisions": [
+    {"id": "Q1", "question": "Which branch: A algorithm comparison, B physical rehearsal, C learned dispatch?", "blocks": ["P3"], "default_if_unanswered": "A"},
+    {"id": "Q2", "question": "May third-party dependencies be introduced (SciPy/OR-Tools), or must the runtime stay stdlib-only?", "affects": ["P1.1", "oss_policy.decisions"], "default_if_unanswered": "stdlib-only for the online loop, optional dev dependency for comparison"},
+    {"id": "Q3", "question": "What is the target scale that acceptance thresholds should assume (drones x grid x arrival rate)?", "affects": ["P0.1", "P2.1"], "default_if_unanswered": "20 drones on 30x20 at rate 0.3"},
+    {"id": "Q4", "question": "Do results need to be comparable with published MAPF numbers (implies movingai + MAPF metrics), or is internal consistency enough?", "affects": ["P2.2"], "default_if_unanswered": "yes, adopt movingai"},
+    {"id": "Q5", "question": "Is this repo going to be published or shared (implies licence, attribution, no vendor of non-commercial code)?", "affects": ["D10", "oss_policy"], "default_if_unanswered": "private, but add a licence anyway"}
+  ],
+
+  "next_actions": [
+    {"order": 1, "id": "A1", "task_ids": ["P0.1"], "action": "Fix D1 and add the randomized no-collision sweep", "why": "the current model can silently produce collisions; every other result depends on this being true"},
+    {"order": 2, "id": "A2", "task_ids": ["P0.2"], "action": "Scenario file + --scenario loader", "why": "without it no run is reproducible or comparable"},
+    {"order": 3, "id": "A3", "task_ids": ["P0.3"], "action": "Metrics rewrite (deadline, P95, utilization, deadhead, reassignment)", "why": "current metrics flatter the system and depend on run length"},
+    {"order": 4, "id": "A4", "task_ids": ["P0.5"], "action": "Fix fleet layout and failure counting", "why": "both distort every scale experiment"},
+    {"order": 5, "id": "A5", "task_ids": ["P0.4"], "action": "Task timeout/release", "why": "prevents silent permanent capacity loss"},
+    {"order": 6, "id": "A6", "task_ids": ["P0.6"], "action": "Bound the failure replan loop", "why": "141 s per run makes any parameter sweep impractical; the shallow fix is cheap"},
+    {"order": 7, "id": "A7", "task_ids": ["P1.1", "P1.2", "P1.3"], "action": "Dispatch policy comparison + commitment window + repositioning", "why": "this is the actual research contribution the repo can claim"}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "coordinate_system": "wgs84",
+  "projection": "local_equirectangular",
+  "origin_lon_lat": [
+    11.2570937,
+    46.4552187
+  ],
+  "translation_m": [
+    36.44702043918208,
+    47.44294580235099
+  ],
+  "margin_m": 20.0,
+  "footprint_model": "conservative_axis_aligned_bounding_boxes",
+  "feature_count": 3,
+  "building_count": 3,
+  "height_defaults_m": {
+    "default": 9.0,
+    "per_level": 3.0
+  },
+  "provenance_file": "source_city_provenance.json",
+  "excluded_incomplete_way_ids": [
+    33748709,
+    105582213,
+    105582287,
+    105582312,
+    201032299,
+    201032335
+  ],
+  "height_model": "All heights assumed 9 m, not measured",
+  "pads_model": "Five synthetic launch pads",
+  "recommended_session": {
+    "drone_count": 5,
+    "voxel_size_m": 5,
+    "max_altitude_m": 150
+  }
+}

@@ -1,0 +1,656 @@
+{
+  "started": "2026-12-15T15:41:03.386Z",
+  "checks": [
+    {
+      "name": "real WebGL renderer",
+      "passed": true,
+      "detail": {
+        "display": "block",
+        "width": 1126,
+        "height": 669,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "map": "none"
+      }
+    },
+    {
+      "name": "screen space fleet labels visible",
+      "passed": true,
+      "detail": 5
+    },
+    {
+      "name": "delivery vocabulary and priority control",
+      "passed": true
+    },
+    {
+      "name": "order economics inputs exist with defaults",
+      "passed": true,
+      "detail": [
+        {
+          "id": "reward",
+          "type": "number",
+          "min": "0",
+          "step": "0.01",
+          "value": "0"
+        },
+        {
+          "id": "deadline_ticks",
+          "type": "number",
+          "min": "0",
+          "step": "1",
+          "value": ""
+        },
+        {
+          "id": "late_penalty",
+          "type": "number",
+          "min": "0",
+          "step": "0.01",
+          "value": "0"
+        },
+        {
+          "id": "weight_kg",
+          "type": "number",
+          "min": "0",
+          "step": "0.01",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "name": "financial metric tiles exist",
+      "passed": true,
+      "detail": [
+        {
+          "id": "revenue",
+          "text": "0.00"
+        },
+        {
+          "id": "penalties",
+          "text": "0.00"
+        },
+        {
+          "id": "profit",
+          "text": "0.00"
+        }
+      ]
+    },
+    {
+      "name": "auto quote control exists and is disabled for manual pricing",
+      "passed": true,
+      "detail": {
+        "button": "自动报价",
+        "disabled": true,
+        "hint": "手动定价 · 请填写收益"
+      }
+    },
+    {
+      "name": "initial paused",
+      "passed": true,
+      "detail": 0
+    },
+    {
+      "name": "UI speed changes wall clock without advancing paused physics",
+      "passed": true,
+      "detail": {
+        "clock_hz": 0.5,
+        "tick": 0
+      }
+    },
+    {
+      "name": "UI session downloads valid JSON",
+      "passed": true,
+      "detail": [
+        "schema_version",
+        "mode",
+        "scene",
+        "config",
+        "starts",
+        "ticks",
+        "inputs",
+        "engine_events",
+        "options"
+      ]
+    },
+    {
+      "name": "two UI steps",
+      "passed": true
+    },
+    {
+      "name": "pause freezes automatic clock",
+      "passed": true
+    },
+    {
+      "name": "resume advances clock",
+      "passed": true
+    },
+    {
+      "name": "free ground endpoints discovered",
+      "passed": true,
+      "detail": {
+        "origin": [
+          19,
+          0,
+          0
+        ],
+        "destination": [
+          1,
+          5,
+          0
+        ],
+        "obstacle": [
+          19,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "paused order remains pending",
+      "passed": true
+    },
+    {
+      "name": "UI order enters service",
+      "passed": true,
+      "detail": {
+        "taskId": 0
+      }
+    },
+    {
+      "name": "UI order economics persisted",
+      "passed": true,
+      "detail": {
+        "task_id": 0,
+        "arrival_time": 4,
+        "origin": [
+          19,
+          0,
+          0
+        ],
+        "destination": [
+          1,
+          5,
+          0
+        ],
+        "assigned_time": 4,
+        "pickup_time": 4,
+        "completion_time": null,
+        "drone_id": 0,
+        "pickup_path_length": 0,
+        "delivery_path_length": 1,
+        "pickup_shortest_length": 0,
+        "delivery_shortest_length": 23,
+        "rejected_time": null,
+        "expired_time": null,
+        "cancelled_time": null,
+        "commitment_expiry_tick": 28,
+        "reassignment_count": 0,
+        "reward": 5,
+        "deadline_ticks": 999,
+        "late_penalty": 1,
+        "penalty_applied": 0,
+        "penalty_reason": null,
+        "weight_kg": 0.5,
+        "status": "delivering",
+        "priority": 0
+      }
+    },
+    {
+      "name": "pending order feedback refreshes to assignment",
+      "passed": true
+    },
+    {
+      "name": "selected order route control functional",
+      "passed": true
+    },
+    {
+      "name": "burst during service submits five",
+      "passed": true,
+      "detail": [
+        202,
+        202,
+        202,
+        202,
+        202
+      ]
+    },
+    {
+      "name": "all routes contains bounded real three dimensional trails",
+      "passed": true,
+      "detail": {
+        "points": [
+          {
+            "drone_id": 0,
+            "points": [
+              [
+                19.5,
+                0.5,
+                0.5
+              ],
+              [
+                19.5,
+                0.5,
+                0.5
+              ],
+              [
+                19.5,
+                0.5,
+                0.5
+              ],
+              [
+                19.5,
+                0.5,
+                0.5
+              ],
+              [
+                19.5,
+                0.5,
+                0.5
+              ],
+              [
+                19.5,
+                1.5,
+                0.5
+              ],
+              [
+                19.5,
+                2.5,
+                0.5
+              ],
+              [
+                19.5,
+                3.5,
+                0.5
+              ],
+              [
+                19.5,
+                4.5,
+                0.5
+              ],
+              [
+                19.5,
+                5.5,
+                0.5
+              ]
+            ]
+          },
+          {
+            "drone_id": 1,
+            "points": [
+              [
+                19.5,
+                2.5,
+                0.5
+              ],
+              [
+                19.5,
+                2.5,
+                0.5
+              ],
+              [
+                19.5,
+                2.5,
+                0.5
+              ],
+              [
+                19.5,
+                2.5,
+                0.5
+              ],
+              [
+                19.5,
+                2.5,
+                0.5
+              ],
+              [
+                19.5,
+                2.5,
+                0.5
+              ],
+              [
+                19.5,
+                2.5,
+                1.5
+              ],
+              [
+                19.5,
+                2.5,
+                2.5
+              ],
+              [
+                19.5,
+                2.5,
+                3.5
+              ],
+              [
+                19.5,
+                2.5,
+                4.5
+              ]
+            ]
+          },
+          {
+            "drone_id": 2,
+            "points": [
+              [
+                19.5,
+                4.5,
+                0.5
+              ],
+              [
+                19.5,
+                4.5,
+                0.5
+              ],
+              [
+                19.5,
+                4.5,
+                0.5
+              ],
+              [
+                19.5,
+                4.5,
+                0.5
+              ],
+              [
+                19.5,
+                4.5,
+                0.5
+              ],
+              [
+                19.5,
+                4.5,
+                0.5
+              ],
+              [
+                19.5,
+                5.5,
+                0.5
+              ],
+              [
+                18.5,
+                5.5,
+                0.5
+              ],
+              [
+                17.5,
+                5.5,
+                0.5
+              ],
+              [
+                16.5,
+                5.5,
+                0.5
+              ]
+            ]
+          },
+          {
+            "drone_id": 3,
+            "points": [
+              [
+                0.5,
+                5.5,
+                0.5
+              ],
+              [
+                0.5,
+                5.5,
+                0.5
+              ],
+              [
+                0.5,
+                5.5,
+                0.5
+              ],
+              [
+                0.5,
+                5.5,
+                0.5
+              ],
+              [
+                0.5,
+                5.5,
+                0.5
+              ],
+              [
+                0.5,
+                5.5,
+                0.5
+              ],
+              [
+                1.5,
+                5.5,
+                0.5
+              ],
+              [
+                1.5,
+                6.5,
+                0.5
+              ],
+              [
+                1.5,
+                6.5,
+                1.5
+              ],
+              [
+                1.5,
+                6.5,
+                2.5
+              ]
+            ]
+          },
+          {
+            "drone_id": 4,
+            "points": [
+              [
+                2.5,
+                5.5,
+                0.5
+              ],
+              [
+                2.5,
+                5.5,
+                0.5
+              ],
+              [
+                2.5,
+                5.5,
+                0.5
+              ],
+              [
+                2.5,
+                5.5,
+                0.5
+              ],
+              [
+                2.5,
+                5.5,
+                0.5
+              ],
+              [
+                2.5,
+                5.5,
+                0.5
+              ],
+              [
+                3.5,
+                5.5,
+                0.5
+              ],
+              [
+                4.5,
+                5.5,
+                0.5
+              ],
+              [
+                5.5,
+                5.5,
+                0.5
+              ],
+              [
+                5.5,
+                6.5,
+                0.5
+              ]
+            ]
+          }
+        ],
+        "lines": 10
+      }
+    },
+    {
+      "name": "injected order completes",
+      "passed": true,
+      "detail": {
+        "taskId": 0,
+        "tick": 28
+      }
+    },
+    {
+      "name": "revenue metric reflects server summary",
+      "passed": true,
+      "detail": {
+        "revenueText": "5.00",
+        "summary": 5
+      }
+    },
+    {
+      "name": "reset updates epoch and UI",
+      "passed": true
+    },
+    {
+      "name": "UI obstacle add applied",
+      "passed": true,
+      "detail": [
+        19,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "UI obstacle remove applied",
+      "passed": true
+    },
+    {
+      "name": "UI pre-pickup cancel applied",
+      "passed": true,
+      "detail": {
+        "cancelId": 0
+      }
+    },
+    {
+      "name": "second reset clears UI orders",
+      "passed": true
+    },
+    {
+      "name": "mobile has no horizontal overflow",
+      "passed": true,
+      "detail": {
+        "width": 390,
+        "scrollWidth": 390,
+        "canvasWidth": 368
+      }
+    },
+    {
+      "name": "auto pricing session has free endpoints",
+      "passed": true,
+      "detail": {
+        "aOrigin": [
+          19,
+          0,
+          0
+        ],
+        "aDestination": [
+          1,
+          5,
+          0
+        ]
+      }
+    },
+    {
+      "name": "auto quote fills reward and reports distance and model",
+      "passed": true,
+      "detail": {
+        "quotePayload": {
+          "pricing_model": "ride_hailing",
+          "reward": 15.120000000000001,
+          "delivery_distance_m": 23,
+          "weight_kg": 1.5,
+          "priority": 1,
+          "manual": false
+        },
+        "quoteRewardInput": 15.120000000000001
+      }
+    },
+    {
+      "name": "auto priced order echoes quoted reward",
+      "passed": true,
+      "detail": {
+        "autoOrder": {
+          "task_id": 0,
+          "tick": 0,
+          "tick_received": 0,
+          "effective_tick": 0,
+          "status": "queued",
+          "weight_kg": 1.5,
+          "pricing_model": "ride_hailing",
+          "reward": 15.120000000000001
+        },
+        "quoteReward": 15.120000000000001
+      }
+    },
+    {
+      "name": "auto priced order stores quoted reward",
+      "passed": true,
+      "detail": {
+        "taskId": 0
+      }
+    },
+    {
+      "name": "no console errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no page errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no failed module requests",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "serverLog": "",
+  "webgl": {
+    "display": "block",
+    "width": 1126,
+    "height": 669,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "map": "none"
+  },
+  "autoPricing": {
+    "quote": {
+      "pricing_model": "ride_hailing",
+      "reward": 15.120000000000001,
+      "delivery_distance_m": 23,
+      "weight_kg": 1.5,
+      "priority": 1,
+      "manual": false
+    },
+    "order": {
+      "task_id": 0,
+      "tick": 0,
+      "tick_received": 0,
+      "effective_tick": 0,
+      "status": "queued",
+      "weight_kg": 1.5,
+      "pricing_model": "ride_hailing",
+      "reward": 15.120000000000001
+    }
+  },
+  "passed": true,
+  "finished": "2026-12-15T15:41:31.809Z"
+}

@@ -1,0 +1,1179 @@
+{
+  "grid": {
+    "width": 30,
+    "height": 20,
+    "obstacles": [
+      [
+        15,
+        1
+      ],
+      [
+        15,
+        2
+      ],
+      [
+        15,
+        3
+      ],
+      [
+        15,
+        4
+      ],
+      [
+        15,
+        5
+      ],
+      [
+        15,
+        7
+      ],
+      [
+        15,
+        8
+      ],
+      [
+        15,
+        9
+      ],
+      [
+        15,
+        10
+      ],
+      [
+        15,
+        11
+      ],
+      [
+        15,
+        12
+      ],
+      [
+        15,
+        14
+      ],
+      [
+        15,
+        15
+      ],
+      [
+        15,
+        16
+      ],
+      [
+        15,
+        17
+      ],
+      [
+        15,
+        18
+      ]
+    ]
+  },
+  "config": {
+    "width": 30,
+    "height": 20,
+    "drone_count": 20,
+    "ticks": 300,
+    "arrival_rate": 0.3,
+    "seed": 3,
+    "planning_horizon": null,
+    "queue_limit": 0,
+    "resume_at": null,
+    "max_wait": null,
+    "solver": "python",
+    "reuse_routes": true,
+    "yield_idle": true
+  },
+  "starts": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      0,
+      8
+    ],
+    [
+      0,
+      9
+    ],
+    [
+      0,
+      10
+    ],
+    [
+      0,
+      11
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      0,
+      13
+    ],
+    [
+      0,
+      14
+    ],
+    [
+      0,
+      15
+    ],
+    [
+      0,
+      16
+    ],
+    [
+      0,
+      17
+    ],
+    [
+      0,
+      18
+    ],
+    [
+      0,
+      19
+    ]
+  ],
+  "requests": [
+    {
+      "task_id": 0,
+      "arrival_time": 0,
+      "origin": [
+        3,
+        19
+      ],
+      "destination": [
+        17,
+        4
+      ]
+    },
+    {
+      "task_id": 1,
+      "arrival_time": 4,
+      "origin": [
+        13,
+        0
+      ],
+      "destination": [
+        13,
+        16
+      ]
+    },
+    {
+      "task_id": 2,
+      "arrival_time": 5,
+      "origin": [
+        5,
+        8
+      ],
+      "destination": [
+        21,
+        6
+      ]
+    },
+    {
+      "task_id": 3,
+      "arrival_time": 11,
+      "origin": [
+        9,
+        5
+      ],
+      "destination": [
+        10,
+        18
+      ]
+    },
+    {
+      "task_id": 4,
+      "arrival_time": 13,
+      "origin": [
+        6,
+        2
+      ],
+      "destination": [
+        18,
+        5
+      ]
+    },
+    {
+      "task_id": 5,
+      "arrival_time": 17,
+      "origin": [
+        12,
+        9
+      ],
+      "destination": [
+        18,
+        16
+      ]
+    },
+    {
+      "task_id": 6,
+      "arrival_time": 26,
+      "origin": [
+        25,
+        12
+      ],
+      "destination": [
+        11,
+        3
+      ]
+    },
+    {
+      "task_id": 7,
+      "arrival_time": 27,
+      "origin": [
+        10,
+        17
+      ],
+      "destination": [
+        18,
+        7
+      ]
+    },
+    {
+      "task_id": 8,
+      "arrival_time": 28,
+      "origin": [
+        8,
+        15
+      ],
+      "destination": [
+        17,
+        10
+      ]
+    },
+    {
+      "task_id": 9,
+      "arrival_time": 34,
+      "origin": [
+        24,
+        11
+      ],
+      "destination": [
+        29,
+        0
+      ]
+    },
+    {
+      "task_id": 10,
+      "arrival_time": 38,
+      "origin": [
+        13,
+        11
+      ],
+      "destination": [
+        0,
+        19
+      ]
+    },
+    {
+      "task_id": 11,
+      "arrival_time": 42,
+      "origin": [
+        10,
+        9
+      ],
+      "destination": [
+        29,
+        9
+      ]
+    },
+    {
+      "task_id": 12,
+      "arrival_time": 43,
+      "origin": [
+        27,
+        16
+      ],
+      "destination": [
+        29,
+        16
+      ]
+    },
+    {
+      "task_id": 13,
+      "arrival_time": 44,
+      "origin": [
+        9,
+        2
+      ],
+      "destination": [
+        11,
+        14
+      ]
+    },
+    {
+      "task_id": 14,
+      "arrival_time": 46,
+      "origin": [
+        29,
+        14
+      ],
+      "destination": [
+        17,
+        14
+      ]
+    },
+    {
+      "task_id": 15,
+      "arrival_time": 48,
+      "origin": [
+        17,
+        1
+      ],
+      "destination": [
+        7,
+        13
+      ]
+    },
+    {
+      "task_id": 16,
+      "arrival_time": 56,
+      "origin": [
+        24,
+        18
+      ],
+      "destination": [
+        2,
+        1
+      ]
+    },
+    {
+      "task_id": 17,
+      "arrival_time": 59,
+      "origin": [
+        6,
+        9
+      ],
+      "destination": [
+        13,
+        5
+      ]
+    },
+    {
+      "task_id": 18,
+      "arrival_time": 64,
+      "origin": [
+        7,
+        13
+      ],
+      "destination": [
+        6,
+        13
+      ]
+    },
+    {
+      "task_id": 19,
+      "arrival_time": 75,
+      "origin": [
+        17,
+        10
+      ],
+      "destination": [
+        9,
+        15
+      ]
+    },
+    {
+      "task_id": 20,
+      "arrival_time": 79,
+      "origin": [
+        17,
+        14
+      ],
+      "destination": [
+        1,
+        11
+      ]
+    },
+    {
+      "task_id": 21,
+      "arrival_time": 80,
+      "origin": [
+        20,
+        4
+      ],
+      "destination": [
+        2,
+        2
+      ]
+    },
+    {
+      "task_id": 22,
+      "arrival_time": 86,
+      "origin": [
+        5,
+        17
+      ],
+      "destination": [
+        22,
+        0
+      ]
+    },
+    {
+      "task_id": 23,
+      "arrival_time": 89,
+      "origin": [
+        29,
+        12
+      ],
+      "destination": [
+        24,
+        8
+      ]
+    },
+    {
+      "task_id": 24,
+      "arrival_time": 91,
+      "origin": [
+        6,
+        11
+      ],
+      "destination": [
+        6,
+        6
+      ]
+    },
+    {
+      "task_id": 25,
+      "arrival_time": 99,
+      "origin": [
+        28,
+        19
+      ],
+      "destination": [
+        18,
+        4
+      ]
+    },
+    {
+      "task_id": 26,
+      "arrival_time": 101,
+      "origin": [
+        12,
+        9
+      ],
+      "destination": [
+        10,
+        8
+      ]
+    },
+    {
+      "task_id": 27,
+      "arrival_time": 105,
+      "origin": [
+        8,
+        11
+      ],
+      "destination": [
+        21,
+        11
+      ]
+    },
+    {
+      "task_id": 28,
+      "arrival_time": 107,
+      "origin": [
+        28,
+        5
+      ],
+      "destination": [
+        23,
+        2
+      ]
+    },
+    {
+      "task_id": 29,
+      "arrival_time": 112,
+      "origin": [
+        6,
+        4
+      ],
+      "destination": [
+        4,
+        1
+      ]
+    },
+    {
+      "task_id": 30,
+      "arrival_time": 114,
+      "origin": [
+        12,
+        6
+      ],
+      "destination": [
+        23,
+        9
+      ]
+    },
+    {
+      "task_id": 31,
+      "arrival_time": 117,
+      "origin": [
+        3,
+        12
+      ],
+      "destination": [
+        16,
+        4
+      ]
+    },
+    {
+      "task_id": 32,
+      "arrival_time": 123,
+      "origin": [
+        27,
+        19
+      ],
+      "destination": [
+        10,
+        14
+      ]
+    },
+    {
+      "task_id": 33,
+      "arrival_time": 124,
+      "origin": [
+        14,
+        14
+      ],
+      "destination": [
+        13,
+        5
+      ]
+    },
+    {
+      "task_id": 34,
+      "arrival_time": 125,
+      "origin": [
+        22,
+        16
+      ],
+      "destination": [
+        27,
+        17
+      ]
+    },
+    {
+      "task_id": 35,
+      "arrival_time": 129,
+      "origin": [
+        0,
+        16
+      ],
+      "destination": [
+        6,
+        18
+      ]
+    },
+    {
+      "task_id": 36,
+      "arrival_time": 136,
+      "origin": [
+        17,
+        8
+      ],
+      "destination": [
+        17,
+        1
+      ]
+    },
+    {
+      "task_id": 37,
+      "arrival_time": 137,
+      "origin": [
+        29,
+        17
+      ],
+      "destination": [
+        28,
+        6
+      ]
+    },
+    {
+      "task_id": 38,
+      "arrival_time": 141,
+      "origin": [
+        6,
+        4
+      ],
+      "destination": [
+        0,
+        6
+      ]
+    },
+    {
+      "task_id": 39,
+      "arrival_time": 143,
+      "origin": [
+        20,
+        0
+      ],
+      "destination": [
+        12,
+        18
+      ]
+    },
+    {
+      "task_id": 40,
+      "arrival_time": 145,
+      "origin": [
+        29,
+        3
+      ],
+      "destination": [
+        29,
+        11
+      ]
+    },
+    {
+      "task_id": 41,
+      "arrival_time": 146,
+      "origin": [
+        29,
+        18
+      ],
+      "destination": [
+        22,
+        16
+      ]
+    },
+    {
+      "task_id": 42,
+      "arrival_time": 148,
+      "origin": [
+        22,
+        7
+      ],
+      "destination": [
+        27,
+        6
+      ]
+    },
+    {
+      "task_id": 43,
+      "arrival_time": 149,
+      "origin": [
+        5,
+        4
+      ],
+      "destination": [
+        0,
+        6
+      ]
+    },
+    {
+      "task_id": 44,
+      "arrival_time": 150,
+      "origin": [
+        18,
+        9
+      ],
+      "destination": [
+        14,
+        4
+      ]
+    },
+    {
+      "task_id": 45,
+      "arrival_time": 152,
+      "origin": [
+        0,
+        14
+      ],
+      "destination": [
+        22,
+        1
+      ]
+    },
+    {
+      "task_id": 46,
+      "arrival_time": 154,
+      "origin": [
+        14,
+        18
+      ],
+      "destination": [
+        7,
+        18
+      ]
+    },
+    {
+      "task_id": 47,
+      "arrival_time": 158,
+      "origin": [
+        27,
+        1
+      ],
+      "destination": [
+        12,
+        4
+      ]
+    },
+    {
+      "task_id": 48,
+      "arrival_time": 159,
+      "origin": [
+        22,
+        1
+      ],
+      "destination": [
+        11,
+        2
+      ]
+    },
+    {
+      "task_id": 49,
+      "arrival_time": 161,
+      "origin": [
+        0,
+        3
+      ],
+      "destination": [
+        2,
+        18
+      ]
+    },
+    {
+      "task_id": 50,
+      "arrival_time": 169,
+      "origin": [
+        16,
+        11
+      ],
+      "destination": [
+        0,
+        15
+      ]
+    },
+    {
+      "task_id": 51,
+      "arrival_time": 170,
+      "origin": [
+        14,
+        19
+      ],
+      "destination": [
+        3,
+        0
+      ]
+    },
+    {
+      "task_id": 52,
+      "arrival_time": 173,
+      "origin": [
+        7,
+        6
+      ],
+      "destination": [
+        13,
+        1
+      ]
+    },
+    {
+      "task_id": 53,
+      "arrival_time": 187,
+      "origin": [
+        24,
+        18
+      ],
+      "destination": [
+        13,
+        9
+      ]
+    },
+    {
+      "task_id": 54,
+      "arrival_time": 189,
+      "origin": [
+        27,
+        14
+      ],
+      "destination": [
+        25,
+        7
+      ]
+    },
+    {
+      "task_id": 55,
+      "arrival_time": 196,
+      "origin": [
+        8,
+        16
+      ],
+      "destination": [
+        9,
+        4
+      ]
+    },
+    {
+      "task_id": 56,
+      "arrival_time": 202,
+      "origin": [
+        5,
+        11
+      ],
+      "destination": [
+        23,
+        19
+      ]
+    },
+    {
+      "task_id": 57,
+      "arrival_time": 207,
+      "origin": [
+        19,
+        13
+      ],
+      "destination": [
+        16,
+        1
+      ]
+    },
+    {
+      "task_id": 58,
+      "arrival_time": 215,
+      "origin": [
+        0,
+        4
+      ],
+      "destination": [
+        27,
+        16
+      ]
+    },
+    {
+      "task_id": 59,
+      "arrival_time": 220,
+      "origin": [
+        23,
+        19
+      ],
+      "destination": [
+        28,
+        17
+      ]
+    },
+    {
+      "task_id": 60,
+      "arrival_time": 222,
+      "origin": [
+        13,
+        19
+      ],
+      "destination": [
+        14,
+        3
+      ]
+    },
+    {
+      "task_id": 61,
+      "arrival_time": 224,
+      "origin": [
+        11,
+        11
+      ],
+      "destination": [
+        23,
+        19
+      ]
+    },
+    {
+      "task_id": 62,
+      "arrival_time": 225,
+      "origin": [
+        21,
+        2
+      ],
+      "destination": [
+        13,
+        8
+      ]
+    },
+    {
+      "task_id": 63,
+      "arrival_time": 231,
+      "origin": [
+        27,
+        13
+      ],
+      "destination": [
+        8,
+        12
+      ]
+    },
+    {
+      "task_id": 64,
+      "arrival_time": 235,
+      "origin": [
+        13,
+        14
+      ],
+      "destination": [
+        19,
+        5
+      ]
+    },
+    {
+      "task_id": 65,
+      "arrival_time": 241,
+      "origin": [
+        1,
+        14
+      ],
+      "destination": [
+        6,
+        5
+      ]
+    },
+    {
+      "task_id": 66,
+      "arrival_time": 242,
+      "origin": [
+        13,
+        17
+      ],
+      "destination": [
+        29,
+        16
+      ]
+    },
+    {
+      "task_id": 67,
+      "arrival_time": 247,
+      "origin": [
+        10,
+        9
+      ],
+      "destination": [
+        28,
+        6
+      ]
+    },
+    {
+      "task_id": 68,
+      "arrival_time": 248,
+      "origin": [
+        2,
+        18
+      ],
+      "destination": [
+        1,
+        11
+      ]
+    },
+    {
+      "task_id": 69,
+      "arrival_time": 260,
+      "origin": [
+        12,
+        13
+      ],
+      "destination": [
+        0,
+        7
+      ]
+    },
+    {
+      "task_id": 70,
+      "arrival_time": 261,
+      "origin": [
+        20,
+        12
+      ],
+      "destination": [
+        10,
+        8
+      ]
+    },
+    {
+      "task_id": 71,
+      "arrival_time": 264,
+      "origin": [
+        25,
+        16
+      ],
+      "destination": [
+        5,
+        7
+      ]
+    },
+    {
+      "task_id": 72,
+      "arrival_time": 276,
+      "origin": [
+        6,
+        8
+      ],
+      "destination": [
+        11,
+        2
+      ]
+    },
+    {
+      "task_id": 73,
+      "arrival_time": 279,
+      "origin": [
+        19,
+        6
+      ],
+      "destination": [
+        1,
+        9
+      ]
+    },
+    {
+      "task_id": 74,
+      "arrival_time": 280,
+      "origin": [
+        7,
+        1
+      ],
+      "destination": [
+        28,
+        8
+      ]
+    },
+    {
+      "task_id": 75,
+      "arrival_time": 281,
+      "origin": [
+        17,
+        1
+      ],
+      "destination": [
+        29,
+        10
+      ]
+    },
+    {
+      "task_id": 76,
+      "arrival_time": 282,
+      "origin": [
+        5,
+        3
+      ],
+      "destination": [
+        29,
+        2
+      ]
+    },
+    {
+      "task_id": 77,
+      "arrival_time": 283,
+      "origin": [
+        7,
+        9
+      ],
+      "destination": [
+        6,
+        10
+      ]
+    },
+    {
+      "task_id": 78,
+      "arrival_time": 284,
+      "origin": [
+        26,
+        15
+      ],
+      "destination": [
+        24,
+        11
+      ]
+    },
+    {
+      "task_id": 79,
+      "arrival_time": 285,
+      "origin": [
+        22,
+        11
+      ],
+      "destination": [
+        19,
+        11
+      ]
+    },
+    {
+      "task_id": 80,
+      "arrival_time": 288,
+      "origin": [
+        5,
+        17
+      ],
+      "destination": [
+        21,
+        13
+      ]
+    },
+    {
+      "task_id": 81,
+      "arrival_time": 289,
+      "origin": [
+        5,
+        11
+      ],
+      "destination": [
+        5,
+        4
+      ]
+    },
+    {
+      "task_id": 82,
+      "arrival_time": 291,
+      "origin": [
+        4,
+        15
+      ],
+      "destination": [
+        28,
+        3
+      ]
+    },
+    {
+      "task_id": 83,
+      "arrival_time": 294,
+      "origin": [
+        16,
+        18
+      ],
+      "destination": [
+        4,
+        13
+      ]
+    }
+  ]
+}

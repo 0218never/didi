@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+outputs/browser-tools/
+.idea/
+.vscode/
+.pytest_cache/
+*.log
+.DS_Store
+Thumbs.db

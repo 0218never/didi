@@ -1,0 +1,106 @@
+{
+  "started": "2026-12-15T14:55:57.871Z",
+  "checks": [
+    {
+      "name": "Delft scene loaded",
+      "passed": true,
+      "detail": {
+        "buildings": 23,
+        "mode": "3d"
+      }
+    },
+    {
+      "name": "LoD2.2 roof geometry rendered",
+      "passed": true,
+      "detail": 23
+    },
+    {
+      "name": "explicit 3DBAG attribution visible",
+      "passed": true
+    },
+    {
+      "name": "WebGL canvas visible",
+      "passed": true
+    },
+    {
+      "name": "pickup to delivery traverses Delft map",
+      "passed": true,
+      "detail": {
+        "task_id": 0,
+        "status": "completed",
+        "order": {
+          "task_id": 0,
+          "arrival_time": 0,
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "destination": [
+            1,
+            9,
+            0
+          ],
+          "assigned_time": 0,
+          "pickup_time": 0,
+          "completion_time": 10,
+          "drone_id": 0,
+          "pickup_path_length": 0,
+          "delivery_path_length": 10,
+          "pickup_shortest_length": 0,
+          "delivery_shortest_length": 10,
+          "rejected_time": null,
+          "expired_time": null,
+          "cancelled_time": null,
+          "commitment_expiry_tick": 24,
+          "reassignment_count": 0,
+          "reward": 0,
+          "deadline_ticks": null,
+          "late_penalty": 0,
+          "penalty_applied": 0,
+          "penalty_reason": null,
+          "weight_kg": 0,
+          "status": "completed",
+          "priority": 0
+        }
+      }
+    },
+    {
+      "name": "reset flushes stale motion state",
+      "passed": true
+    },
+    {
+      "name": "client uses include_scene=0 after cache",
+      "passed": true,
+      "detail": [
+        "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+        "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+        "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+        "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+        "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0"
+      ]
+    },
+    {
+      "name": "no browser errors",
+      "passed": true,
+      "detail": {
+        "console": [],
+        "page": [],
+        "failed": []
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "streamQueries": [
+    "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+    "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+    "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+    "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0",
+    "http://127.0.0.1:8879/api/stream?epoch=1&include_scene=0"
+  ],
+  "serverLog": "",
+  "passed": true,
+  "finished": "2026-12-15T14:56:01.414Z"
+}

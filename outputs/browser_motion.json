@@ -1,0 +1,207 @@
+{
+  "checks": [
+    {
+      "name": "source buildings preserve polygon footprints",
+      "passed": true,
+      "detail": {
+        "buildings": 3,
+        "planner": {
+          "name": "voxel_astar_space_time",
+          "voxel_size_m": 5,
+          "max_altitude_m": 150,
+          "radius_m": 0.15,
+          "dimensions": [
+            26,
+            20,
+            30
+          ],
+          "reuse_routes": true,
+          "max_speed_m_s": 2,
+          "max_acceleration_m_s2": 4,
+          "nominal_speed_m_s": 2,
+          "duration_seconds": 4.6875,
+          "interpolation": "quintic_rest_to_rest",
+          "max_wait": 120,
+          "fleet_planner": "space_time_astar",
+          "solver": "python",
+          "admission_policy": "hysteresis",
+          "trajectory": "linear",
+          "dynamics": "none",
+          "dynamics_max_speed_m_s": 2,
+          "dynamics_max_acceleration_m_s2": 4,
+          "collision_model": "voxel",
+          "resource_model": "none",
+          "resource_payload_capacity_kg": 5,
+          "resource_battery_capacity_wh": 500,
+          "resource_energy_per_meter_wh": 1,
+          "resource_payload_energy_factor": 0.1,
+          "resource_battery_reserve_fraction": 0.1,
+          "resource_idle_recharge_wh_per_tick": 2
+        }
+      }
+    },
+    {
+      "name": "delayed multi-step request queues intermediate frames",
+      "passed": true,
+      "detail": {
+        "delayed": 4
+      }
+    },
+    {
+      "name": "paused single step animation catches up",
+      "passed": true
+    },
+    {
+      "name": "rendered axis-aligned segments and common fleet phase",
+      "passed": true,
+      "detail": {
+        "samples": 142,
+        "frameSamples": 60,
+        "movingSamples": 102,
+        "multiMoving": 34,
+        "maxPhaseSpread": 0
+      }
+    },
+    {
+      "name": "rendered minimum separation respects diameter",
+      "passed": true,
+      "detail": {
+        "minSeparation": 10,
+        "radius": 0.15
+      }
+    },
+    {
+      "name": "more than eight incremental frames rendered",
+      "passed": true,
+      "detail": {
+        "ticks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ]
+      }
+    },
+    {
+      "name": "reset flushes old epoch and queued motion",
+      "passed": true,
+      "detail": {
+        "epoch": 2,
+        "tick": 0,
+        "queue": [],
+        "frame": null,
+        "ui": "T + 0000 · 已暂停",
+        "message": "仿真已重置"
+      }
+    },
+    {
+      "name": "source scene order completes after six steps",
+      "passed": true,
+      "detail": [
+        {
+          "task_id": 0,
+          "arrival_time": 0,
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "destination": [
+            0,
+            0,
+            5
+          ],
+          "assigned_time": 0,
+          "pickup_time": 0,
+          "completion_time": 5,
+          "drone_id": 0,
+          "pickup_path_length": 0,
+          "delivery_path_length": 5,
+          "pickup_shortest_length": 0,
+          "delivery_shortest_length": 5,
+          "rejected_time": null,
+          "expired_time": null,
+          "cancelled_time": null,
+          "commitment_expiry_tick": 24,
+          "reassignment_count": 0,
+          "reward": 0,
+          "deadline_ticks": null,
+          "late_penalty": 0,
+          "penalty_applied": 0,
+          "penalty_reason": null,
+          "weight_kg": 0,
+          "status": "completed",
+          "priority": 0
+        }
+      ]
+    },
+    {
+      "name": "module unavailable activates explicit 2D fallback",
+      "passed": true,
+      "detail": {
+        "expectedErrors": [
+          "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        ]
+      }
+    },
+    {
+      "name": "source WebGL no page errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "source WebGL no console errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "expectedFallbackErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "serverLog": "",
+  "initialPositions": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      0
+    ],
+    [
+      6,
+      0,
+      0
+    ],
+    [
+      8,
+      0,
+      0
+    ]
+  ],
+  "passed": true,
+  "finished": "2026-12-15T14:55:57.493Z"
+}

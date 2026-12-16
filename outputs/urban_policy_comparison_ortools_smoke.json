@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "python": "3.10.2",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "scipy_available": true,
+    "ortools_available": true,
+    "note": "One deterministic seeded order trace is replayed under every policy. Only the assignment solver differs. Timings are local."
+  },
+  "config": {
+    "seed": 0,
+    "ticks": 20,
+    "drones": 2,
+    "policies": [
+      "python",
+      "ortools"
+    ],
+    "voxel_size_m": 2.0,
+    "max_altitude_m": 16.0,
+    "queue_limit": 4,
+    "pending_limit": 32,
+    "max_wait": 80,
+    "planning_horizon": 48,
+    "max_expansions": 12000,
+    "burst_schedule": [
+      [
+        0,
+        4
+      ]
+    ],
+    "endpoint_count": 24,
+    "scene_source": "demo_urban_scene(20, 14)",
+    "scene": {
+      "width": 20,
+      "height": 14,
+      "buildings": [
+        {
+          "id": "b1",
+          "x": 1.0,
+          "y": 1.0,
+          "width": 4.0,
+          "depth": 3.0,
+          "height": 8
+        },
+        {
+          "id": "b2",
+          "x": 7.0,
+          "y": 1.0,
+          "width": 5.0,
+          "depth": 3.0,
+          "height": 12
+        },
+        {
+          "id": "b3",
+          "x": 14.0,
+          "y": 1.0,
+          "width": 4.0,
+          "depth": 3.0,
+          "height": 7
+        },
+        {
+          "id": "b4",
+          "x": 1.0,
+          "y": 8.0,
+          "width": 4.0,
+          "depth": 4.0,
+          "height": 10
+        },
+        {
+          "id": "b5",
+          "x": 7.0,
+          "y": 8.0,
+          "width": 5.0,
+          "depth": 4.0,
+          "height": 9
+        },
+        {
+          "id": "b6",
+          "x": 14.0,
+          "y": 8.0,
+          "width": 4.0,
+          "depth": 4.0,
+          "height": 11
+        }
+      ],
+      "pads": [
+        {
+          "id": "pad-a",
+          "x": 0.5,
+          "y": 0.5,
+          "altitude": 2.0
+        },
+        {
+          "id": "pad-b",
+          "x": 19.5,
+          "y": 0.5,
+          "altitude": 2.0
+        },
+        {
+          "id": "pad-c",
+          "x": 10.0,
+          "y": 13.5,
+          "altitude": 2.0
+        }
+      ],
+      "corridors": [
+        {
+          "id": "east-west",
+          "points": [
+            [
+              0.0,
+              6.0,
+              5
+            ],
+            [
+              20.0,
+              6.0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "north-south",
+          "points": [
+            [
+              6.0,
+              0.0,
+              5
+            ],
+            [
+              6.0,
+              14.0,
+              5
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "input_trace_sha256": "af7383bc6d1531a86874aaa58117195b4edba533a5718fe048dc264d3a271d9f",
+  "input_trace": {
+    "sha256": "af7383bc6d1531a86874aaa58117195b4edba533a5718fe048dc264d3a271d9f",
+    "order_count": 4,
+    "digest_scope": "canonical order events: task_id, effective_tick, origin, destination, priority"
+  },
+  "same_input_trace": true,
+  "policies": {
+    "python": {
+      "policy": "python",
+      "completed_tasks": 2,
+      "generated_tasks": 4,
+      "admission_rate": 1.0,
+      "completion_rate": 0.5,
+      "response_time_p95": 18,
+      "busy_utilization": 1.0,
+      "path_efficiency": 1.0,
+      "reassigned_tasks": 0,
+      "deadhead_distance_m": 44.0,
+      "loaded_distance_m": 36.0,
+      "reposition_distance_m": 0.0,
+      "route_failures": 0,
+      "astar_failures": 0,
+      "budget_exhaustions": 0,
+      "safety_holds": 0,
+      "trajectory_conflicts": 0,
+      "minimum_separation_m": 2.0,
+      "input_trace_sha256": "af7383bc6d1531a86874aaa58117195b4edba533a5718fe048dc264d3a271d9f",
+      "input_trace_matches": true,
+      "local_tick_ms_p95": 1.9250999994255835,
+      "local_tick_ms_max": 4.5509000001402455,
+      "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee"
+    },
+    "ortools": {
+      "policy": "ortools",
+      "completed_tasks": 2,
+      "generated_tasks": 4,
+      "admission_rate": 1.0,
+      "completion_rate": 0.5,
+      "response_time_p95": 18,
+      "busy_utilization": 1.0,
+      "path_efficiency": 1.0,
+      "reassigned_tasks": 0,
+      "deadhead_distance_m": 44.0,
+      "loaded_distance_m": 36.0,
+      "reposition_distance_m": 0.0,
+      "route_failures": 0,
+      "astar_failures": 0,
+      "budget_exhaustions": 0,
+      "safety_holds": 0,
+      "trajectory_conflicts": 0,
+      "minimum_separation_m": 2.0,
+      "input_trace_sha256": "af7383bc6d1531a86874aaa58117195b4edba533a5718fe048dc264d3a271d9f",
+      "input_trace_matches": true,
+      "local_tick_ms_p95": 2.5243000000045868,
+      "local_tick_ms_max": 10.135900000022957,
+      "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee"
+    }
+  }
+}

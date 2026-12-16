@@ -1,0 +1,3758 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "python": "3.10.2",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "optional_solver_status": {
+      "scipy": {
+        "available": true
+      },
+      "ortools": {
+        "available": true
+      }
+    },
+    "note": "One deterministic seeded order trace is generated per scene and experiment group and replayed under every run in that group. Only the listed component changes; all other settings are fixed. Timings are local wall-clock observations.",
+    "limitations": [
+      "Single deterministic order trace per group and seed; no Monte Carlo replication unless --seeds adds seeds.",
+      "Local wall-clock tick timings vary by machine and are not guarantees.",
+      "Resource and pricing models are simplified research models.",
+      "Deadline/penalty risk is only read by the optional market/game assignment policies.",
+      "Session-log replay verification is performed for one run per scene by default, not every run."
+    ]
+  },
+  "config": {
+    "seeds": [
+      0
+    ],
+    "ticks": 80,
+    "drones": 4,
+    "orders": 16,
+    "endpoint_count": 16,
+    "planning_horizon": 48,
+    "max_expansions": 12000,
+    "queue_limit": 8,
+    "pending_limit": 32,
+    "max_wait": 80,
+    "burst_schedule": [
+      [
+        0,
+        4
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        15,
+        4
+      ]
+    ],
+    "assignment_policies": [
+      "python",
+      "greedy",
+      "auction",
+      "contract_net",
+      "stable_matching",
+      "scipy",
+      "ortools"
+    ],
+    "fleet_planners": [
+      "space_time_astar",
+      "prioritized_astar"
+    ],
+    "include_features": true,
+    "verify_replay": true
+  },
+  "scenes": [
+    {
+      "scene_source": "scenarios\\source_city.json",
+      "scene_name": "source_city.json",
+      "scene_sha256": "109e0076af601f1438dd481ffaef0cd0f2f311d2e6873a7728bf7dc052022da6",
+      "scene": {
+        "width_m": 129.25974949081856,
+        "height_m": 99.15578268421226,
+        "building_count": 3,
+        "pad_count": 5,
+        "corridor_count": 0
+      },
+      "dimensions": {
+        "voxel_size_m": 5.0,
+        "max_altitude_m": 150.0
+      },
+      "experiments": [
+        {
+          "id": "assignment_policies",
+          "description": "Assignment-policy comparison with a fixed space-time fleet planner and manual pricing.",
+          "changes": "Only the assignment solver changes. Scene, fleet, shared trace and feature settings are identical.",
+          "seed": 0,
+          "config": {
+            "seed": 0,
+            "ticks": 80,
+            "drones": 4,
+            "orders": 16,
+            "voxel_size_m": 5.0,
+            "max_altitude_m": 150.0,
+            "planning_horizon": 48,
+            "max_expansions": 12000,
+            "queue_limit": 8,
+            "pending_limit": 32,
+            "max_wait": 80,
+            "distinct_endpoints_in_trace": 13
+          },
+          "input_trace": {
+            "sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+            "order_count": 16,
+            "digest_scope": "canonical order events: task_id, effective_tick, origin, destination, priority, reward, weight_kg, deadline_ticks, late_penalty",
+            "summary": {
+              "total_supplied_reward": 574.44,
+              "total_weight_kg": 51.62,
+              "orders_with_deadline": 16,
+              "orders_with_late_penalty": 16,
+              "min_deadline_ticks": 12,
+              "max_deadline_ticks": 64,
+              "weights_over_default_capacity_kg": 4
+            },
+            "orders": [
+              {
+                "task_id": 0,
+                "effective_tick": 0,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  7,
+                  3,
+                  4
+                ],
+                "priority": 2,
+                "reward": 37.94,
+                "weight_kg": 1.27,
+                "deadline_ticks": 32,
+                "late_penalty": 23.82
+              },
+              {
+                "task_id": 1,
+                "effective_tick": 0,
+                "origin": [
+                  13,
+                  12,
+                  15
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 1,
+                "reward": 15.28,
+                "weight_kg": 1.04,
+                "deadline_ticks": 22,
+                "late_penalty": 10.69
+              },
+              {
+                "task_id": 2,
+                "effective_tick": 0,
+                "origin": [
+                  25,
+                  12,
+                  18
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 2,
+                "reward": 36.5,
+                "weight_kg": 1.05,
+                "deadline_ticks": 64,
+                "late_penalty": 14.9
+              },
+              {
+                "task_id": 3,
+                "effective_tick": 0,
+                "origin": [
+                  7,
+                  3,
+                  4
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 1,
+                "reward": 53.72,
+                "weight_kg": 5.26,
+                "deadline_ticks": 42,
+                "late_penalty": 15.1
+              },
+              {
+                "task_id": 4,
+                "effective_tick": 5,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  21,
+                  4,
+                  24
+                ],
+                "priority": 2,
+                "reward": 40.64,
+                "weight_kg": 5.12,
+                "deadline_ticks": 45,
+                "late_penalty": 22.59
+              },
+              {
+                "task_id": 5,
+                "effective_tick": 5,
+                "origin": [
+                  25,
+                  12,
+                  18
+                ],
+                "destination": [
+                  14,
+                  6,
+                  20
+                ],
+                "priority": 2,
+                "reward": 28.98,
+                "weight_kg": 2.29,
+                "deadline_ticks": 38,
+                "late_penalty": 10.01
+              },
+              {
+                "task_id": 6,
+                "effective_tick": 5,
+                "origin": [
+                  14,
+                  6,
+                  20
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 2,
+                "reward": 31.32,
+                "weight_kg": 2.96,
+                "deadline_ticks": 21,
+                "late_penalty": 23.38
+              },
+              {
+                "task_id": 7,
+                "effective_tick": 5,
+                "origin": [
+                  9,
+                  19,
+                  24
+                ],
+                "destination": [
+                  24,
+                  17,
+                  9
+                ],
+                "priority": 1,
+                "reward": 44.26,
+                "weight_kg": 3.53,
+                "deadline_ticks": 59,
+                "late_penalty": 23.18
+              },
+              {
+                "task_id": 8,
+                "effective_tick": 10,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  7,
+                  3,
+                  4
+                ],
+                "priority": 2,
+                "reward": 42.42,
+                "weight_kg": 3.51,
+                "deadline_ticks": 62,
+                "late_penalty": 20.04
+              },
+              {
+                "task_id": 9,
+                "effective_tick": 10,
+                "origin": [
+                  23,
+                  4,
+                  10
+                ],
+                "destination": [
+                  25,
+                  12,
+                  18
+                ],
+                "priority": 2,
+                "reward": 27.06,
+                "weight_kg": 1.83,
+                "deadline_ticks": 20,
+                "late_penalty": 9.33
+              },
+              {
+                "task_id": 10,
+                "effective_tick": 10,
+                "origin": [
+                  1,
+                  2,
+                  3
+                ],
+                "destination": [
+                  10,
+                  15,
+                  11
+                ],
+                "priority": 2,
+                "reward": 47.2,
+                "weight_kg": 5.9,
+                "deadline_ticks": 61,
+                "late_penalty": 23.05
+              },
+              {
+                "task_id": 11,
+                "effective_tick": 10,
+                "origin": [
+                  21,
+                  4,
+                  24
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 0,
+                "reward": 49.16,
+                "weight_kg": 5.58,
+                "deadline_ticks": 59,
+                "late_penalty": 34.37
+              },
+              {
+                "task_id": 12,
+                "effective_tick": 15,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  23,
+                  4,
+                  10
+                ],
+                "priority": 2,
+                "reward": 21.18,
+                "weight_kg": 3.39,
+                "deadline_ticks": 12,
+                "late_penalty": 14.29
+              },
+              {
+                "task_id": 13,
+                "effective_tick": 15,
+                "origin": [
+                  8,
+                  8,
+                  17
+                ],
+                "destination": [
+                  13,
+                  12,
+                  15
+                ],
+                "priority": 1,
+                "reward": 22.62,
+                "weight_kg": 3.21,
+                "deadline_ticks": 35,
+                "late_penalty": 6.59
+              },
+              {
+                "task_id": 14,
+                "effective_tick": 15,
+                "origin": [
+                  24,
+                  17,
+                  9
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 2,
+                "reward": 45.34,
+                "weight_kg": 3.97,
+                "deadline_ticks": 62,
+                "late_penalty": 16.84
+              },
+              {
+                "task_id": 15,
+                "effective_tick": 15,
+                "origin": [
+                  13,
+                  12,
+                  15
+                ],
+                "destination": [
+                  24,
+                  17,
+                  9
+                ],
+                "priority": 2,
+                "reward": 30.82,
+                "weight_kg": 1.71,
+                "deadline_ticks": 24,
+                "late_penalty": 12.83
+              }
+            ]
+          },
+          "same_input_trace": true,
+          "runs": {
+            "python": {
+              "label": "python",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: python",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 5.817900000693044,
+              "local_tick_ms_max": 383.9279000003444,
+              "local_tick_ms_mean": 14.263008749992423,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 106.94,
+              "penalties": 49.61,
+              "net_profit": 57.33,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 57,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 960.0,
+              "loaded_distance_m": 605.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80,
+              "replay_verified": true,
+              "replay_result_matches": true,
+              "replay_events_match": true
+            },
+            "greedy": {
+              "label": "greedy",
+              "parameters": {
+                "solver": "greedy",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: greedy",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 4.54139999965264,
+              "local_tick_ms_max": 371.8823999997767,
+              "local_tick_ms_mean": 14.022652499943433,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 106.94,
+              "penalties": 49.61,
+              "net_profit": 57.33,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 59,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 995.0,
+              "loaded_distance_m": 600.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "auction": {
+              "label": "auction",
+              "parameters": {
+                "solver": "auction",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: auction",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 162.4400999999125,
+              "local_tick_ms_max": 333.93940000041766,
+              "local_tick_ms_mean": 136.08355000008032,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 2,
+              "generated_tasks": 16,
+              "admission_rate": 0.5625,
+              "completion_rate": 0.2222222222222222,
+              "revenue": 97.97999999999999,
+              "penalties": 38.28,
+              "net_profit": 59.69999999999999,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 10.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 41,
+              "busy_utilization": 0.25,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 50.0,
+              "loaded_distance_m": 350.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 7,
+              "waiting_tasks": 6,
+              "in_service_tasks": 1,
+              "ticks": 80
+            },
+            "contract_net": {
+              "label": "contract_net",
+              "parameters": {
+                "solver": "contract_net",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: contract_net",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 161.00080000069283,
+              "local_tick_ms_max": 332.7852000002167,
+              "local_tick_ms_mean": 136.52967875000286,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 2,
+              "generated_tasks": 16,
+              "admission_rate": 0.5625,
+              "completion_rate": 0.2222222222222222,
+              "revenue": 97.97999999999999,
+              "penalties": 38.28,
+              "net_profit": 59.69999999999999,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 10.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 41,
+              "busy_utilization": 0.25,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 50.0,
+              "loaded_distance_m": 350.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 7,
+              "waiting_tasks": 6,
+              "in_service_tasks": 1,
+              "ticks": 80
+            },
+            "stable_matching": {
+              "label": "stable_matching",
+              "parameters": {
+                "solver": "stable_matching",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: stable_matching",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 161.32789999937813,
+              "local_tick_ms_max": 332.04920000025595,
+              "local_tick_ms_mean": 136.15195625005754,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 2,
+              "generated_tasks": 16,
+              "admission_rate": 0.5625,
+              "completion_rate": 0.2222222222222222,
+              "revenue": 97.97999999999999,
+              "penalties": 38.28,
+              "net_profit": 59.69999999999999,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 10.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 41,
+              "busy_utilization": 0.25,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 50.0,
+              "loaded_distance_m": 350.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 7,
+              "waiting_tasks": 6,
+              "in_service_tasks": 1,
+              "ticks": 80
+            },
+            "scipy": {
+              "label": "scipy",
+              "parameters": {
+                "solver": "scipy",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: scipy",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 5.078200000752986,
+              "local_tick_ms_max": 368.56429999988904,
+              "local_tick_ms_mean": 14.065755000058289,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 106.94,
+              "penalties": 49.61,
+              "net_profit": 57.33,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 57,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 960.0,
+              "loaded_distance_m": 605.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "ortools": {
+              "label": "ortools",
+              "parameters": {
+                "solver": "ortools",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: ortools",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 6.547599999976228,
+              "local_tick_ms_max": 370.1246999999057,
+              "local_tick_ms_mean": 13.479657500022313,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 106.94,
+              "penalties": 49.61,
+              "net_profit": 57.33,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 59,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 970.0,
+              "loaded_distance_m": 585.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            }
+          }
+        },
+        {
+          "id": "path_planners",
+          "description": "Fleet path-planner comparison with a fixed assignment solver (python).",
+          "changes": "Only the fleet planner changes. Scene, fleet, shared trace and feature settings are identical.",
+          "seed": 0,
+          "config": {
+            "seed": 0,
+            "ticks": 80,
+            "drones": 4,
+            "orders": 16,
+            "voxel_size_m": 5.0,
+            "max_altitude_m": 150.0,
+            "planning_horizon": 48,
+            "max_expansions": 12000,
+            "queue_limit": 8,
+            "pending_limit": 32,
+            "max_wait": 80,
+            "distinct_endpoints_in_trace": 13
+          },
+          "input_trace": {
+            "sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+            "order_count": 16,
+            "digest_scope": "canonical order events: task_id, effective_tick, origin, destination, priority, reward, weight_kg, deadline_ticks, late_penalty",
+            "summary": {
+              "total_supplied_reward": 574.44,
+              "total_weight_kg": 51.62,
+              "orders_with_deadline": 16,
+              "orders_with_late_penalty": 16,
+              "min_deadline_ticks": 12,
+              "max_deadline_ticks": 64,
+              "weights_over_default_capacity_kg": 4
+            },
+            "orders": [
+              {
+                "task_id": 0,
+                "effective_tick": 0,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  7,
+                  3,
+                  4
+                ],
+                "priority": 2,
+                "reward": 37.94,
+                "weight_kg": 1.27,
+                "deadline_ticks": 32,
+                "late_penalty": 23.82
+              },
+              {
+                "task_id": 1,
+                "effective_tick": 0,
+                "origin": [
+                  13,
+                  12,
+                  15
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 1,
+                "reward": 15.28,
+                "weight_kg": 1.04,
+                "deadline_ticks": 22,
+                "late_penalty": 10.69
+              },
+              {
+                "task_id": 2,
+                "effective_tick": 0,
+                "origin": [
+                  25,
+                  12,
+                  18
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 2,
+                "reward": 36.5,
+                "weight_kg": 1.05,
+                "deadline_ticks": 64,
+                "late_penalty": 14.9
+              },
+              {
+                "task_id": 3,
+                "effective_tick": 0,
+                "origin": [
+                  7,
+                  3,
+                  4
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 1,
+                "reward": 53.72,
+                "weight_kg": 5.26,
+                "deadline_ticks": 42,
+                "late_penalty": 15.1
+              },
+              {
+                "task_id": 4,
+                "effective_tick": 5,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  21,
+                  4,
+                  24
+                ],
+                "priority": 2,
+                "reward": 40.64,
+                "weight_kg": 5.12,
+                "deadline_ticks": 45,
+                "late_penalty": 22.59
+              },
+              {
+                "task_id": 5,
+                "effective_tick": 5,
+                "origin": [
+                  25,
+                  12,
+                  18
+                ],
+                "destination": [
+                  14,
+                  6,
+                  20
+                ],
+                "priority": 2,
+                "reward": 28.98,
+                "weight_kg": 2.29,
+                "deadline_ticks": 38,
+                "late_penalty": 10.01
+              },
+              {
+                "task_id": 6,
+                "effective_tick": 5,
+                "origin": [
+                  14,
+                  6,
+                  20
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 2,
+                "reward": 31.32,
+                "weight_kg": 2.96,
+                "deadline_ticks": 21,
+                "late_penalty": 23.38
+              },
+              {
+                "task_id": 7,
+                "effective_tick": 5,
+                "origin": [
+                  9,
+                  19,
+                  24
+                ],
+                "destination": [
+                  24,
+                  17,
+                  9
+                ],
+                "priority": 1,
+                "reward": 44.26,
+                "weight_kg": 3.53,
+                "deadline_ticks": 59,
+                "late_penalty": 23.18
+              },
+              {
+                "task_id": 8,
+                "effective_tick": 10,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  7,
+                  3,
+                  4
+                ],
+                "priority": 2,
+                "reward": 42.42,
+                "weight_kg": 3.51,
+                "deadline_ticks": 62,
+                "late_penalty": 20.04
+              },
+              {
+                "task_id": 9,
+                "effective_tick": 10,
+                "origin": [
+                  23,
+                  4,
+                  10
+                ],
+                "destination": [
+                  25,
+                  12,
+                  18
+                ],
+                "priority": 2,
+                "reward": 27.06,
+                "weight_kg": 1.83,
+                "deadline_ticks": 20,
+                "late_penalty": 9.33
+              },
+              {
+                "task_id": 10,
+                "effective_tick": 10,
+                "origin": [
+                  1,
+                  2,
+                  3
+                ],
+                "destination": [
+                  10,
+                  15,
+                  11
+                ],
+                "priority": 2,
+                "reward": 47.2,
+                "weight_kg": 5.9,
+                "deadline_ticks": 61,
+                "late_penalty": 23.05
+              },
+              {
+                "task_id": 11,
+                "effective_tick": 10,
+                "origin": [
+                  21,
+                  4,
+                  24
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 0,
+                "reward": 49.16,
+                "weight_kg": 5.58,
+                "deadline_ticks": 59,
+                "late_penalty": 34.37
+              },
+              {
+                "task_id": 12,
+                "effective_tick": 15,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  23,
+                  4,
+                  10
+                ],
+                "priority": 2,
+                "reward": 21.18,
+                "weight_kg": 3.39,
+                "deadline_ticks": 12,
+                "late_penalty": 14.29
+              },
+              {
+                "task_id": 13,
+                "effective_tick": 15,
+                "origin": [
+                  8,
+                  8,
+                  17
+                ],
+                "destination": [
+                  13,
+                  12,
+                  15
+                ],
+                "priority": 1,
+                "reward": 22.62,
+                "weight_kg": 3.21,
+                "deadline_ticks": 35,
+                "late_penalty": 6.59
+              },
+              {
+                "task_id": 14,
+                "effective_tick": 15,
+                "origin": [
+                  24,
+                  17,
+                  9
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 2,
+                "reward": 45.34,
+                "weight_kg": 3.97,
+                "deadline_ticks": 62,
+                "late_penalty": 16.84
+              },
+              {
+                "task_id": 15,
+                "effective_tick": 15,
+                "origin": [
+                  13,
+                  12,
+                  15
+                ],
+                "destination": [
+                  24,
+                  17,
+                  9
+                ],
+                "priority": 2,
+                "reward": 30.82,
+                "weight_kg": 1.71,
+                "deadline_ticks": 24,
+                "late_penalty": 12.83
+              }
+            ]
+          },
+          "same_input_trace": true,
+          "runs": {
+            "space_time_astar": {
+              "label": "space_time_astar",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "fleet planner: space_time_astar",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 4.7790999997232575,
+              "local_tick_ms_max": 376.21409999974276,
+              "local_tick_ms_mean": 14.129226250054217,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 106.94,
+              "penalties": 49.61,
+              "net_profit": 57.33,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 57,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 960.0,
+              "loaded_distance_m": 605.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "prioritized_astar": {
+              "label": "prioritized_astar",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "prioritized_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "fleet planner: prioritized_astar",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 4.858100000092236,
+              "local_tick_ms_max": 376.1285000000498,
+              "local_tick_ms_mean": 14.197568749921174,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 106.94,
+              "penalties": 49.61,
+              "net_profit": 57.33,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 57,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 960.0,
+              "loaded_distance_m": 605.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            }
+          }
+        },
+        {
+          "id": "feature_presets",
+          "description": "Feature-preset comparison: baseline, basic resource model, ride-hailing pricing and deadline/penalty risk.",
+          "changes": "Planner is fixed. Resource and pricing presets keep the assignment solver fixed; deadline risk is only read by the optional market/game solvers, so the risk variant switches the assignment solver to a risk-aware policy.",
+          "seed": 0,
+          "config": {
+            "seed": 0,
+            "ticks": 80,
+            "drones": 4,
+            "orders": 16,
+            "voxel_size_m": 5.0,
+            "max_altitude_m": 150.0,
+            "planning_horizon": 48,
+            "max_expansions": 12000,
+            "queue_limit": 8,
+            "pending_limit": 32,
+            "max_wait": 80,
+            "distinct_endpoints_in_trace": 13
+          },
+          "input_trace": {
+            "sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+            "order_count": 16,
+            "digest_scope": "canonical order events: task_id, effective_tick, origin, destination, priority, reward, weight_kg, deadline_ticks, late_penalty",
+            "summary": {
+              "total_supplied_reward": 574.44,
+              "total_weight_kg": 51.62,
+              "orders_with_deadline": 16,
+              "orders_with_late_penalty": 16,
+              "min_deadline_ticks": 12,
+              "max_deadline_ticks": 64,
+              "weights_over_default_capacity_kg": 4
+            },
+            "orders": [
+              {
+                "task_id": 0,
+                "effective_tick": 0,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  7,
+                  3,
+                  4
+                ],
+                "priority": 2,
+                "reward": 37.94,
+                "weight_kg": 1.27,
+                "deadline_ticks": 32,
+                "late_penalty": 23.82
+              },
+              {
+                "task_id": 1,
+                "effective_tick": 0,
+                "origin": [
+                  13,
+                  12,
+                  15
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 1,
+                "reward": 15.28,
+                "weight_kg": 1.04,
+                "deadline_ticks": 22,
+                "late_penalty": 10.69
+              },
+              {
+                "task_id": 2,
+                "effective_tick": 0,
+                "origin": [
+                  25,
+                  12,
+                  18
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 2,
+                "reward": 36.5,
+                "weight_kg": 1.05,
+                "deadline_ticks": 64,
+                "late_penalty": 14.9
+              },
+              {
+                "task_id": 3,
+                "effective_tick": 0,
+                "origin": [
+                  7,
+                  3,
+                  4
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 1,
+                "reward": 53.72,
+                "weight_kg": 5.26,
+                "deadline_ticks": 42,
+                "late_penalty": 15.1
+              },
+              {
+                "task_id": 4,
+                "effective_tick": 5,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  21,
+                  4,
+                  24
+                ],
+                "priority": 2,
+                "reward": 40.64,
+                "weight_kg": 5.12,
+                "deadline_ticks": 45,
+                "late_penalty": 22.59
+              },
+              {
+                "task_id": 5,
+                "effective_tick": 5,
+                "origin": [
+                  25,
+                  12,
+                  18
+                ],
+                "destination": [
+                  14,
+                  6,
+                  20
+                ],
+                "priority": 2,
+                "reward": 28.98,
+                "weight_kg": 2.29,
+                "deadline_ticks": 38,
+                "late_penalty": 10.01
+              },
+              {
+                "task_id": 6,
+                "effective_tick": 5,
+                "origin": [
+                  14,
+                  6,
+                  20
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 2,
+                "reward": 31.32,
+                "weight_kg": 2.96,
+                "deadline_ticks": 21,
+                "late_penalty": 23.38
+              },
+              {
+                "task_id": 7,
+                "effective_tick": 5,
+                "origin": [
+                  9,
+                  19,
+                  24
+                ],
+                "destination": [
+                  24,
+                  17,
+                  9
+                ],
+                "priority": 1,
+                "reward": 44.26,
+                "weight_kg": 3.53,
+                "deadline_ticks": 59,
+                "late_penalty": 23.18
+              },
+              {
+                "task_id": 8,
+                "effective_tick": 10,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  7,
+                  3,
+                  4
+                ],
+                "priority": 2,
+                "reward": 42.42,
+                "weight_kg": 3.51,
+                "deadline_ticks": 62,
+                "late_penalty": 20.04
+              },
+              {
+                "task_id": 9,
+                "effective_tick": 10,
+                "origin": [
+                  23,
+                  4,
+                  10
+                ],
+                "destination": [
+                  25,
+                  12,
+                  18
+                ],
+                "priority": 2,
+                "reward": 27.06,
+                "weight_kg": 1.83,
+                "deadline_ticks": 20,
+                "late_penalty": 9.33
+              },
+              {
+                "task_id": 10,
+                "effective_tick": 10,
+                "origin": [
+                  1,
+                  2,
+                  3
+                ],
+                "destination": [
+                  10,
+                  15,
+                  11
+                ],
+                "priority": 2,
+                "reward": 47.2,
+                "weight_kg": 5.9,
+                "deadline_ticks": 61,
+                "late_penalty": 23.05
+              },
+              {
+                "task_id": 11,
+                "effective_tick": 10,
+                "origin": [
+                  21,
+                  4,
+                  24
+                ],
+                "destination": [
+                  11,
+                  15,
+                  12
+                ],
+                "priority": 0,
+                "reward": 49.16,
+                "weight_kg": 5.58,
+                "deadline_ticks": 59,
+                "late_penalty": 34.37
+              },
+              {
+                "task_id": 12,
+                "effective_tick": 15,
+                "origin": [
+                  23,
+                  12,
+                  9
+                ],
+                "destination": [
+                  23,
+                  4,
+                  10
+                ],
+                "priority": 2,
+                "reward": 21.18,
+                "weight_kg": 3.39,
+                "deadline_ticks": 12,
+                "late_penalty": 14.29
+              },
+              {
+                "task_id": 13,
+                "effective_tick": 15,
+                "origin": [
+                  8,
+                  8,
+                  17
+                ],
+                "destination": [
+                  13,
+                  12,
+                  15
+                ],
+                "priority": 1,
+                "reward": 22.62,
+                "weight_kg": 3.21,
+                "deadline_ticks": 35,
+                "late_penalty": 6.59
+              },
+              {
+                "task_id": 14,
+                "effective_tick": 15,
+                "origin": [
+                  24,
+                  17,
+                  9
+                ],
+                "destination": [
+                  9,
+                  19,
+                  24
+                ],
+                "priority": 2,
+                "reward": 45.34,
+                "weight_kg": 3.97,
+                "deadline_ticks": 62,
+                "late_penalty": 16.84
+              },
+              {
+                "task_id": 15,
+                "effective_tick": 15,
+                "origin": [
+                  13,
+                  12,
+                  15
+                ],
+                "destination": [
+                  24,
+                  17,
+                  9
+                ],
+                "priority": 2,
+                "reward": 30.82,
+                "weight_kg": 1.71,
+                "deadline_ticks": 24,
+                "late_penalty": 12.83
+              }
+            ]
+          },
+          "same_input_trace": true,
+          "runs": {
+            "baseline": {
+              "label": "baseline",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "manual rewards and no resource layer",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 28.11450000081095,
+              "local_tick_ms_max": 373.84620000011637,
+              "local_tick_ms_mean": 14.314442500017321,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 106.94,
+              "penalties": 49.61,
+              "net_profit": 57.33,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 57,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 960.0,
+              "loaded_distance_m": 605.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "basic_resource": {
+              "label": "basic_resource",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "basic",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "adds the basic payload/battery resource layer",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 79.36100000006263,
+              "local_tick_ms_max": 370.9770999994362,
+              "local_tick_ms_mean": 24.338362499986488,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 2,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.16666666666666666,
+              "revenue": 53.22,
+              "penalties": 34.51,
+              "net_profit": 18.71,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 100,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 1,
+              "response_time_p95": 71,
+              "busy_utilization": 0.946875,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 930.0,
+              "loaded_distance_m": 325.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 7,
+              "in_service_tasks": 3,
+              "ticks": 80
+            },
+            "ride_hailing_pricing": {
+              "label": "ride_hailing_pricing",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "ride_hailing",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "adds ride-hailing pricing; supplied rewards are replaced at admission",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "a7eae2053978286743183fd6bd587ce79da5821a467bc6cf5ca1710fd507d6e7",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": false,
+              "reward_repriced_by_pricing_model": true,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 5.382800000006682,
+              "local_tick_ms_max": 372.1488999999565,
+              "local_tick_ms_mean": 14.103527500026303,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 134.87599999999998,
+              "penalties": 49.61,
+              "net_profit": 85.26599999999998,
+              "late_completed_tasks": 3,
+              "penalized_tasks": 3,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 57,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 960.0,
+              "loaded_distance_m": 605.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "deadline_penalty_risk": {
+              "label": "deadline_penalty_risk",
+              "parameters": {
+                "solver": "auction",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 150.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "shared trace already carries deadlines/penalties; because only optional market/game policies read deadline risk, the risk variant switches to a risk-aware solver",
+              "input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "recorded_input_trace_sha256": "c66e4238f54cb019e2da21d61ab049cfd56a2e1fc34d34d84ff0ffb3c8c2af3f",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 164.11300000072515,
+              "local_tick_ms_max": 336.3000000008469,
+              "local_tick_ms_mean": 138.27814875008926,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 2,
+              "generated_tasks": 16,
+              "admission_rate": 0.5625,
+              "completion_rate": 0.2222222222222222,
+              "revenue": 97.97999999999999,
+              "penalties": 38.28,
+              "net_profit": 59.69999999999999,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 10.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 41,
+              "busy_utilization": 0.25,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 50.0,
+              "loaded_distance_m": 350.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 7,
+              "waiting_tasks": 6,
+              "in_service_tasks": 1,
+              "ticks": 80
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scene_source": "scenarios\\delft.json",
+      "scene_name": "delft.json",
+      "scene_sha256": "a5226f223386285f3b8803c0853bed50c6b882d6654e3843f4df7459f89d6d57",
+      "scene": {
+        "width_m": 118.457,
+        "height_m": 180.978,
+        "building_count": 23,
+        "pad_count": 5,
+        "corridor_count": 0
+      },
+      "dimensions": {
+        "voxel_size_m": 5.0,
+        "max_altitude_m": 50.0
+      },
+      "experiments": [
+        {
+          "id": "assignment_policies",
+          "description": "Assignment-policy comparison with a fixed space-time fleet planner and manual pricing.",
+          "changes": "Only the assignment solver changes. Scene, fleet, shared trace and feature settings are identical.",
+          "seed": 0,
+          "config": {
+            "seed": 0,
+            "ticks": 80,
+            "drones": 4,
+            "orders": 16,
+            "voxel_size_m": 5.0,
+            "max_altitude_m": 50.0,
+            "planning_horizon": 48,
+            "max_expansions": 12000,
+            "queue_limit": 8,
+            "pending_limit": 32,
+            "max_wait": 80,
+            "distinct_endpoints_in_trace": 16
+          },
+          "input_trace": {
+            "sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+            "order_count": 16,
+            "digest_scope": "canonical order events: task_id, effective_tick, origin, destination, priority, reward, weight_kg, deadline_ticks, late_penalty",
+            "summary": {
+              "total_supplied_reward": 615.6,
+              "total_weight_kg": 55.5,
+              "orders_with_deadline": 16,
+              "orders_with_late_penalty": 16,
+              "min_deadline_ticks": 19,
+              "max_deadline_ticks": 72,
+              "weights_over_default_capacity_kg": 3
+            },
+            "orders": [
+              {
+                "task_id": 0,
+                "effective_tick": 0,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 0,
+                "reward": 49.8,
+                "weight_kg": 3.9,
+                "deadline_ticks": 41,
+                "late_penalty": 37.03
+              },
+              {
+                "task_id": 1,
+                "effective_tick": 0,
+                "origin": [
+                  8,
+                  5,
+                  7
+                ],
+                "destination": [
+                  16,
+                  19,
+                  0
+                ],
+                "priority": 0,
+                "reward": 43.02,
+                "weight_kg": 4.51,
+                "deadline_ticks": 61,
+                "late_penalty": 20.91
+              },
+              {
+                "task_id": 2,
+                "effective_tick": 0,
+                "origin": [
+                  0,
+                  33,
+                  1
+                ],
+                "destination": [
+                  19,
+                  14,
+                  0
+                ],
+                "priority": 1,
+                "reward": 48.68,
+                "weight_kg": 2.24,
+                "deadline_ticks": 72,
+                "late_penalty": 35.7
+              },
+              {
+                "task_id": 3,
+                "effective_tick": 0,
+                "origin": [
+                  9,
+                  8,
+                  4
+                ],
+                "destination": [
+                  3,
+                  22,
+                  8
+                ],
+                "priority": 2,
+                "reward": 33.26,
+                "weight_kg": 1.93,
+                "deadline_ticks": 24,
+                "late_penalty": 9.87
+              },
+              {
+                "task_id": 4,
+                "effective_tick": 5,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  6,
+                  14,
+                  5
+                ],
+                "priority": 2,
+                "reward": 43.48,
+                "weight_kg": 5.04,
+                "deadline_ticks": 50,
+                "late_penalty": 24.17
+              },
+              {
+                "task_id": 5,
+                "effective_tick": 5,
+                "origin": [
+                  13,
+                  2,
+                  5
+                ],
+                "destination": [
+                  14,
+                  16,
+                  8
+                ],
+                "priority": 2,
+                "reward": 27.98,
+                "weight_kg": 2.29,
+                "deadline_ticks": 37,
+                "late_penalty": 9.67
+              },
+              {
+                "task_id": 6,
+                "effective_tick": 5,
+                "origin": [
+                  14,
+                  16,
+                  8
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 2,
+                "reward": 29.32,
+                "weight_kg": 2.96,
+                "deadline_ticks": 19,
+                "late_penalty": 21.89
+              },
+              {
+                "task_id": 7,
+                "effective_tick": 5,
+                "origin": [
+                  9,
+                  8,
+                  4
+                ],
+                "destination": [
+                  0,
+                  33,
+                  1
+                ],
+                "priority": 1,
+                "reward": 49.26,
+                "weight_kg": 3.53,
+                "deadline_ticks": 66,
+                "late_penalty": 25.8
+              },
+              {
+                "task_id": 8,
+                "effective_tick": 10,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  16,
+                  26,
+                  6
+                ],
+                "priority": 2,
+                "reward": 25.42,
+                "weight_kg": 3.51,
+                "deadline_ticks": 36,
+                "late_penalty": 12.01
+              },
+              {
+                "task_id": 9,
+                "effective_tick": 10,
+                "origin": [
+                  6,
+                  14,
+                  5
+                ],
+                "destination": [
+                  13,
+                  2,
+                  5
+                ],
+                "priority": 2,
+                "reward": 28.06,
+                "weight_kg": 1.83,
+                "deadline_ticks": 21,
+                "late_penalty": 9.67
+              },
+              {
+                "task_id": 10,
+                "effective_tick": 10,
+                "origin": [
+                  17,
+                  17,
+                  4
+                ],
+                "destination": [
+                  23,
+                  20,
+                  0
+                ],
+                "priority": 2,
+                "reward": 30.2,
+                "weight_kg": 5.9,
+                "deadline_ticks": 35,
+                "late_penalty": 14.75
+              },
+              {
+                "task_id": 11,
+                "effective_tick": 10,
+                "origin": [
+                  14,
+                  30,
+                  6
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 0,
+                "reward": 48.16,
+                "weight_kg": 5.58,
+                "deadline_ticks": 58,
+                "late_penalty": 33.67
+              },
+              {
+                "task_id": 12,
+                "effective_tick": 15,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  6,
+                  14,
+                  5
+                ],
+                "priority": 2,
+                "reward": 40.18,
+                "weight_kg": 3.39,
+                "deadline_ticks": 31,
+                "late_penalty": 27.11
+              },
+              {
+                "task_id": 13,
+                "effective_tick": 15,
+                "origin": [
+                  17,
+                  10,
+                  5
+                ],
+                "destination": [
+                  10,
+                  9,
+                  6
+                ],
+                "priority": 1,
+                "reward": 20.62,
+                "weight_kg": 3.21,
+                "deadline_ticks": 32,
+                "late_penalty": 6.0
+              },
+              {
+                "task_id": 14,
+                "effective_tick": 15,
+                "origin": [
+                  0,
+                  33,
+                  1
+                ],
+                "destination": [
+                  9,
+                  8,
+                  4
+                ],
+                "priority": 2,
+                "reward": 50.34,
+                "weight_kg": 3.97,
+                "deadline_ticks": 69,
+                "late_penalty": 18.7
+              },
+              {
+                "task_id": 15,
+                "effective_tick": 15,
+                "origin": [
+                  10,
+                  9,
+                  6
+                ],
+                "destination": [
+                  0,
+                  33,
+                  1
+                ],
+                "priority": 2,
+                "reward": 47.82,
+                "weight_kg": 1.71,
+                "deadline_ticks": 41,
+                "late_penalty": 19.91
+              }
+            ]
+          },
+          "same_input_trace": true,
+          "runs": {
+            "python": {
+              "label": "python",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: python",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 32.64769999987038,
+              "local_tick_ms_max": 220.48389999963547,
+              "local_tick_ms_mean": 16.07426374998795,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 124.96000000000001,
+              "penalties": 45.57,
+              "net_profit": 79.39000000000001,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 5.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 71,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 840.0,
+              "loaded_distance_m": 710.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80,
+              "replay_verified": true,
+              "replay_result_matches": true,
+              "replay_events_match": true
+            },
+            "greedy": {
+              "label": "greedy",
+              "parameters": {
+                "solver": "greedy",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: greedy",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 35.671800000272924,
+              "local_tick_ms_max": 200.79590000023018,
+              "local_tick_ms_mean": 17.25691999997707,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 124.96000000000001,
+              "penalties": 45.57,
+              "net_profit": 79.39000000000001,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 70,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 860.0,
+              "loaded_distance_m": 665.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "auction": {
+              "label": "auction",
+              "parameters": {
+                "solver": "auction",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: auction",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 65.95249999918451,
+              "local_tick_ms_max": 188.06239999958052,
+              "local_tick_ms_mean": 30.963406249941272,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 6,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.5,
+              "revenue": 210.9,
+              "penalties": 67.23,
+              "net_profit": 143.67000000000002,
+              "late_completed_tasks": 4,
+              "penalized_tasks": 4,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 6.123724356957945,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 73,
+              "busy_utilization": 0.878125,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 490.0,
+              "loaded_distance_m": 865.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 4,
+              "in_service_tasks": 2,
+              "ticks": 80
+            },
+            "contract_net": {
+              "label": "contract_net",
+              "parameters": {
+                "solver": "contract_net",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: contract_net",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 86.87379999992118,
+              "local_tick_ms_max": 213.1286000003456,
+              "local_tick_ms_mean": 56.08182375004844,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 5,
+              "generated_tasks": 16,
+              "admission_rate": 0.6875,
+              "completion_rate": 0.45454545454545453,
+              "revenue": 183.79999999999998,
+              "penalties": 60.09,
+              "net_profit": 123.70999999999998,
+              "late_completed_tasks": 4,
+              "penalized_tasks": 4,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 73,
+              "busy_utilization": 0.68125,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 355.0,
+              "loaded_distance_m": 675.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 5,
+              "waiting_tasks": 4,
+              "in_service_tasks": 2,
+              "ticks": 80
+            },
+            "stable_matching": {
+              "label": "stable_matching",
+              "parameters": {
+                "solver": "stable_matching",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: stable_matching",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 63.487399999758054,
+              "local_tick_ms_max": 181.14750000040658,
+              "local_tick_ms_mean": 25.80353375001323,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 6,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.5,
+              "revenue": 211.78,
+              "penalties": 60.09,
+              "net_profit": 151.69,
+              "late_completed_tasks": 4,
+              "penalized_tasks": 4,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 6.123724356957945,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 73,
+              "busy_utilization": 0.8875,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 530.0,
+              "loaded_distance_m": 840.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 4,
+              "in_service_tasks": 2,
+              "ticks": 80
+            },
+            "scipy": {
+              "label": "scipy",
+              "parameters": {
+                "solver": "scipy",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: scipy",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 33.22640000078536,
+              "local_tick_ms_max": 196.22230000004492,
+              "local_tick_ms_mean": 16.560121249960957,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 124.96000000000001,
+              "penalties": 45.57,
+              "net_profit": 79.39000000000001,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 5.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 71,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 840.0,
+              "loaded_distance_m": 710.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "ortools": {
+              "label": "ortools",
+              "parameters": {
+                "solver": "ortools",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "assignment solver: ortools",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 36.29869999986113,
+              "local_tick_ms_max": 199.94190000033996,
+              "local_tick_ms_mean": 16.96759000003567,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 124.96000000000001,
+              "penalties": 45.57,
+              "net_profit": 79.39000000000001,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 7.071067811865475,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 68,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 835.0,
+              "loaded_distance_m": 720.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            }
+          }
+        },
+        {
+          "id": "path_planners",
+          "description": "Fleet path-planner comparison with a fixed assignment solver (python).",
+          "changes": "Only the fleet planner changes. Scene, fleet, shared trace and feature settings are identical.",
+          "seed": 0,
+          "config": {
+            "seed": 0,
+            "ticks": 80,
+            "drones": 4,
+            "orders": 16,
+            "voxel_size_m": 5.0,
+            "max_altitude_m": 50.0,
+            "planning_horizon": 48,
+            "max_expansions": 12000,
+            "queue_limit": 8,
+            "pending_limit": 32,
+            "max_wait": 80,
+            "distinct_endpoints_in_trace": 16
+          },
+          "input_trace": {
+            "sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+            "order_count": 16,
+            "digest_scope": "canonical order events: task_id, effective_tick, origin, destination, priority, reward, weight_kg, deadline_ticks, late_penalty",
+            "summary": {
+              "total_supplied_reward": 615.6,
+              "total_weight_kg": 55.5,
+              "orders_with_deadline": 16,
+              "orders_with_late_penalty": 16,
+              "min_deadline_ticks": 19,
+              "max_deadline_ticks": 72,
+              "weights_over_default_capacity_kg": 3
+            },
+            "orders": [
+              {
+                "task_id": 0,
+                "effective_tick": 0,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 0,
+                "reward": 49.8,
+                "weight_kg": 3.9,
+                "deadline_ticks": 41,
+                "late_penalty": 37.03
+              },
+              {
+                "task_id": 1,
+                "effective_tick": 0,
+                "origin": [
+                  8,
+                  5,
+                  7
+                ],
+                "destination": [
+                  16,
+                  19,
+                  0
+                ],
+                "priority": 0,
+                "reward": 43.02,
+                "weight_kg": 4.51,
+                "deadline_ticks": 61,
+                "late_penalty": 20.91
+              },
+              {
+                "task_id": 2,
+                "effective_tick": 0,
+                "origin": [
+                  0,
+                  33,
+                  1
+                ],
+                "destination": [
+                  19,
+                  14,
+                  0
+                ],
+                "priority": 1,
+                "reward": 48.68,
+                "weight_kg": 2.24,
+                "deadline_ticks": 72,
+                "late_penalty": 35.7
+              },
+              {
+                "task_id": 3,
+                "effective_tick": 0,
+                "origin": [
+                  9,
+                  8,
+                  4
+                ],
+                "destination": [
+                  3,
+                  22,
+                  8
+                ],
+                "priority": 2,
+                "reward": 33.26,
+                "weight_kg": 1.93,
+                "deadline_ticks": 24,
+                "late_penalty": 9.87
+              },
+              {
+                "task_id": 4,
+                "effective_tick": 5,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  6,
+                  14,
+                  5
+                ],
+                "priority": 2,
+                "reward": 43.48,
+                "weight_kg": 5.04,
+                "deadline_ticks": 50,
+                "late_penalty": 24.17
+              },
+              {
+                "task_id": 5,
+                "effective_tick": 5,
+                "origin": [
+                  13,
+                  2,
+                  5
+                ],
+                "destination": [
+                  14,
+                  16,
+                  8
+                ],
+                "priority": 2,
+                "reward": 27.98,
+                "weight_kg": 2.29,
+                "deadline_ticks": 37,
+                "late_penalty": 9.67
+              },
+              {
+                "task_id": 6,
+                "effective_tick": 5,
+                "origin": [
+                  14,
+                  16,
+                  8
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 2,
+                "reward": 29.32,
+                "weight_kg": 2.96,
+                "deadline_ticks": 19,
+                "late_penalty": 21.89
+              },
+              {
+                "task_id": 7,
+                "effective_tick": 5,
+                "origin": [
+                  9,
+                  8,
+                  4
+                ],
+                "destination": [
+                  0,
+                  33,
+                  1
+                ],
+                "priority": 1,
+                "reward": 49.26,
+                "weight_kg": 3.53,
+                "deadline_ticks": 66,
+                "late_penalty": 25.8
+              },
+              {
+                "task_id": 8,
+                "effective_tick": 10,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  16,
+                  26,
+                  6
+                ],
+                "priority": 2,
+                "reward": 25.42,
+                "weight_kg": 3.51,
+                "deadline_ticks": 36,
+                "late_penalty": 12.01
+              },
+              {
+                "task_id": 9,
+                "effective_tick": 10,
+                "origin": [
+                  6,
+                  14,
+                  5
+                ],
+                "destination": [
+                  13,
+                  2,
+                  5
+                ],
+                "priority": 2,
+                "reward": 28.06,
+                "weight_kg": 1.83,
+                "deadline_ticks": 21,
+                "late_penalty": 9.67
+              },
+              {
+                "task_id": 10,
+                "effective_tick": 10,
+                "origin": [
+                  17,
+                  17,
+                  4
+                ],
+                "destination": [
+                  23,
+                  20,
+                  0
+                ],
+                "priority": 2,
+                "reward": 30.2,
+                "weight_kg": 5.9,
+                "deadline_ticks": 35,
+                "late_penalty": 14.75
+              },
+              {
+                "task_id": 11,
+                "effective_tick": 10,
+                "origin": [
+                  14,
+                  30,
+                  6
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 0,
+                "reward": 48.16,
+                "weight_kg": 5.58,
+                "deadline_ticks": 58,
+                "late_penalty": 33.67
+              },
+              {
+                "task_id": 12,
+                "effective_tick": 15,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  6,
+                  14,
+                  5
+                ],
+                "priority": 2,
+                "reward": 40.18,
+                "weight_kg": 3.39,
+                "deadline_ticks": 31,
+                "late_penalty": 27.11
+              },
+              {
+                "task_id": 13,
+                "effective_tick": 15,
+                "origin": [
+                  17,
+                  10,
+                  5
+                ],
+                "destination": [
+                  10,
+                  9,
+                  6
+                ],
+                "priority": 1,
+                "reward": 20.62,
+                "weight_kg": 3.21,
+                "deadline_ticks": 32,
+                "late_penalty": 6.0
+              },
+              {
+                "task_id": 14,
+                "effective_tick": 15,
+                "origin": [
+                  0,
+                  33,
+                  1
+                ],
+                "destination": [
+                  9,
+                  8,
+                  4
+                ],
+                "priority": 2,
+                "reward": 50.34,
+                "weight_kg": 3.97,
+                "deadline_ticks": 69,
+                "late_penalty": 18.7
+              },
+              {
+                "task_id": 15,
+                "effective_tick": 15,
+                "origin": [
+                  10,
+                  9,
+                  6
+                ],
+                "destination": [
+                  0,
+                  33,
+                  1
+                ],
+                "priority": 2,
+                "reward": 47.82,
+                "weight_kg": 1.71,
+                "deadline_ticks": 41,
+                "late_penalty": 19.91
+              }
+            ]
+          },
+          "same_input_trace": true,
+          "runs": {
+            "space_time_astar": {
+              "label": "space_time_astar",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "fleet planner: space_time_astar",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 35.309699999743316,
+              "local_tick_ms_max": 200.98679999955493,
+              "local_tick_ms_mean": 16.82386874997519,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 124.96000000000001,
+              "penalties": 45.57,
+              "net_profit": 79.39000000000001,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 5.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 71,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 840.0,
+              "loaded_distance_m": 710.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "prioritized_astar": {
+              "label": "prioritized_astar",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "prioritized_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "fleet planner: prioritized_astar",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 37.53010000036738,
+              "local_tick_ms_max": 197.5070999997115,
+              "local_tick_ms_mean": 16.94769374993257,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 124.96000000000001,
+              "penalties": 45.57,
+              "net_profit": 79.39000000000001,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 5.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 71,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 840.0,
+              "loaded_distance_m": 710.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            }
+          }
+        },
+        {
+          "id": "feature_presets",
+          "description": "Feature-preset comparison: baseline, basic resource model, ride-hailing pricing and deadline/penalty risk.",
+          "changes": "Planner is fixed. Resource and pricing presets keep the assignment solver fixed; deadline risk is only read by the optional market/game solvers, so the risk variant switches the assignment solver to a risk-aware policy.",
+          "seed": 0,
+          "config": {
+            "seed": 0,
+            "ticks": 80,
+            "drones": 4,
+            "orders": 16,
+            "voxel_size_m": 5.0,
+            "max_altitude_m": 50.0,
+            "planning_horizon": 48,
+            "max_expansions": 12000,
+            "queue_limit": 8,
+            "pending_limit": 32,
+            "max_wait": 80,
+            "distinct_endpoints_in_trace": 16
+          },
+          "input_trace": {
+            "sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+            "order_count": 16,
+            "digest_scope": "canonical order events: task_id, effective_tick, origin, destination, priority, reward, weight_kg, deadline_ticks, late_penalty",
+            "summary": {
+              "total_supplied_reward": 615.6,
+              "total_weight_kg": 55.5,
+              "orders_with_deadline": 16,
+              "orders_with_late_penalty": 16,
+              "min_deadline_ticks": 19,
+              "max_deadline_ticks": 72,
+              "weights_over_default_capacity_kg": 3
+            },
+            "orders": [
+              {
+                "task_id": 0,
+                "effective_tick": 0,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 0,
+                "reward": 49.8,
+                "weight_kg": 3.9,
+                "deadline_ticks": 41,
+                "late_penalty": 37.03
+              },
+              {
+                "task_id": 1,
+                "effective_tick": 0,
+                "origin": [
+                  8,
+                  5,
+                  7
+                ],
+                "destination": [
+                  16,
+                  19,
+                  0
+                ],
+                "priority": 0,
+                "reward": 43.02,
+                "weight_kg": 4.51,
+                "deadline_ticks": 61,
+                "late_penalty": 20.91
+              },
+              {
+                "task_id": 2,
+                "effective_tick": 0,
+                "origin": [
+                  0,
+                  33,
+                  1
+                ],
+                "destination": [
+                  19,
+                  14,
+                  0
+                ],
+                "priority": 1,
+                "reward": 48.68,
+                "weight_kg": 2.24,
+                "deadline_ticks": 72,
+                "late_penalty": 35.7
+              },
+              {
+                "task_id": 3,
+                "effective_tick": 0,
+                "origin": [
+                  9,
+                  8,
+                  4
+                ],
+                "destination": [
+                  3,
+                  22,
+                  8
+                ],
+                "priority": 2,
+                "reward": 33.26,
+                "weight_kg": 1.93,
+                "deadline_ticks": 24,
+                "late_penalty": 9.87
+              },
+              {
+                "task_id": 4,
+                "effective_tick": 5,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  6,
+                  14,
+                  5
+                ],
+                "priority": 2,
+                "reward": 43.48,
+                "weight_kg": 5.04,
+                "deadline_ticks": 50,
+                "late_penalty": 24.17
+              },
+              {
+                "task_id": 5,
+                "effective_tick": 5,
+                "origin": [
+                  13,
+                  2,
+                  5
+                ],
+                "destination": [
+                  14,
+                  16,
+                  8
+                ],
+                "priority": 2,
+                "reward": 27.98,
+                "weight_kg": 2.29,
+                "deadline_ticks": 37,
+                "late_penalty": 9.67
+              },
+              {
+                "task_id": 6,
+                "effective_tick": 5,
+                "origin": [
+                  14,
+                  16,
+                  8
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 2,
+                "reward": 29.32,
+                "weight_kg": 2.96,
+                "deadline_ticks": 19,
+                "late_penalty": 21.89
+              },
+              {
+                "task_id": 7,
+                "effective_tick": 5,
+                "origin": [
+                  9,
+                  8,
+                  4
+                ],
+                "destination": [
+                  0,
+                  33,
+                  1
+                ],
+                "priority": 1,
+                "reward": 49.26,
+                "weight_kg": 3.53,
+                "deadline_ticks": 66,
+                "late_penalty": 25.8
+              },
+              {
+                "task_id": 8,
+                "effective_tick": 10,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  16,
+                  26,
+                  6
+                ],
+                "priority": 2,
+                "reward": 25.42,
+                "weight_kg": 3.51,
+                "deadline_ticks": 36,
+                "late_penalty": 12.01
+              },
+              {
+                "task_id": 9,
+                "effective_tick": 10,
+                "origin": [
+                  6,
+                  14,
+                  5
+                ],
+                "destination": [
+                  13,
+                  2,
+                  5
+                ],
+                "priority": 2,
+                "reward": 28.06,
+                "weight_kg": 1.83,
+                "deadline_ticks": 21,
+                "late_penalty": 9.67
+              },
+              {
+                "task_id": 10,
+                "effective_tick": 10,
+                "origin": [
+                  17,
+                  17,
+                  4
+                ],
+                "destination": [
+                  23,
+                  20,
+                  0
+                ],
+                "priority": 2,
+                "reward": 30.2,
+                "weight_kg": 5.9,
+                "deadline_ticks": 35,
+                "late_penalty": 14.75
+              },
+              {
+                "task_id": 11,
+                "effective_tick": 10,
+                "origin": [
+                  14,
+                  30,
+                  6
+                ],
+                "destination": [
+                  8,
+                  5,
+                  7
+                ],
+                "priority": 0,
+                "reward": 48.16,
+                "weight_kg": 5.58,
+                "deadline_ticks": 58,
+                "late_penalty": 33.67
+              },
+              {
+                "task_id": 12,
+                "effective_tick": 15,
+                "origin": [
+                  13,
+                  30,
+                  0
+                ],
+                "destination": [
+                  6,
+                  14,
+                  5
+                ],
+                "priority": 2,
+                "reward": 40.18,
+                "weight_kg": 3.39,
+                "deadline_ticks": 31,
+                "late_penalty": 27.11
+              },
+              {
+                "task_id": 13,
+                "effective_tick": 15,
+                "origin": [
+                  17,
+                  10,
+                  5
+                ],
+                "destination": [
+                  10,
+                  9,
+                  6
+                ],
+                "priority": 1,
+                "reward": 20.62,
+                "weight_kg": 3.21,
+                "deadline_ticks": 32,
+                "late_penalty": 6.0
+              },
+              {
+                "task_id": 14,
+                "effective_tick": 15,
+                "origin": [
+                  0,
+                  33,
+                  1
+                ],
+                "destination": [
+                  9,
+                  8,
+                  4
+                ],
+                "priority": 2,
+                "reward": 50.34,
+                "weight_kg": 3.97,
+                "deadline_ticks": 69,
+                "late_penalty": 18.7
+              },
+              {
+                "task_id": 15,
+                "effective_tick": 15,
+                "origin": [
+                  10,
+                  9,
+                  6
+                ],
+                "destination": [
+                  0,
+                  33,
+                  1
+                ],
+                "priority": 2,
+                "reward": 47.82,
+                "weight_kg": 1.71,
+                "deadline_ticks": 41,
+                "late_penalty": 19.91
+              }
+            ]
+          },
+          "same_input_trace": true,
+          "runs": {
+            "baseline": {
+              "label": "baseline",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "manual rewards and no resource layer",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 32.27510000033362,
+              "local_tick_ms_max": 226.68549999980314,
+              "local_tick_ms_mean": 16.45742250002513,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 124.96000000000001,
+              "penalties": 45.57,
+              "net_profit": 79.39000000000001,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 5.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 71,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 840.0,
+              "loaded_distance_m": 710.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "basic_resource": {
+              "label": "basic_resource",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "basic",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "adds the basic payload/battery resource layer",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 37.557399999968766,
+              "local_tick_ms_max": 198.11630000003788,
+              "local_tick_ms_mean": 23.43951999998808,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 6,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.5,
+              "revenue": 207.68,
+              "penalties": 79.47000000000001,
+              "net_profit": 128.20999999999998,
+              "late_completed_tasks": 4,
+              "penalized_tasks": 4,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 248,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 6.123724356957945,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 54,
+              "busy_utilization": 0.8625,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 655.0,
+              "loaded_distance_m": 715.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 1,
+              "ticks": 80
+            },
+            "ride_hailing_pricing": {
+              "label": "ride_hailing_pricing",
+              "parameters": {
+                "solver": "python",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "ride_hailing",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "adds ride-hailing pricing; supplied rewards are replaced at admission",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "6c1c4af00b2b30443a7478daeae9a6ac0e198001489b64c12d8be527b15e07c0",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": false,
+              "reward_repriced_by_pricing_model": true,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 33.7561000005735,
+              "local_tick_ms_max": 196.72149999951216,
+              "local_tick_ms_mean": 16.209891250002784,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 3,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.25,
+              "revenue": 149.6,
+              "penalties": 45.57,
+              "net_profit": 104.03,
+              "late_completed_tasks": 2,
+              "penalized_tasks": 2,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 5.0,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 71,
+              "busy_utilization": 1.0,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 840.0,
+              "loaded_distance_m": 710.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 5,
+              "in_service_tasks": 4,
+              "ticks": 80
+            },
+            "deadline_penalty_risk": {
+              "label": "deadline_penalty_risk",
+              "parameters": {
+                "solver": "auction",
+                "fleet_planner": "space_time_astar",
+                "resource_model": "none",
+                "pricing_model": "manual",
+                "seed": 0,
+                "ticks": 80,
+                "drones": 4,
+                "orders": 16,
+                "voxel_size_m": 5.0,
+                "max_altitude_m": 50.0,
+                "planning_horizon": 48,
+                "max_expansions": 12000,
+                "queue_limit": 8,
+                "pending_limit": 32,
+                "max_wait": 80
+              },
+              "note": "shared trace already carries deadlines/penalties; because only optional market/game policies read deadline risk, the risk variant switches to a risk-aware solver",
+              "input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "recorded_input_trace_sha256": "81c7d2477a035bceab37ad607259e1e0b4d57fe7d69a73c5401045acc561d81c",
+              "input_trace_matches": true,
+              "supplied_rewards_preserved": true,
+              "reward_repriced_by_pricing_model": false,
+              "recorded_order_count": 16,
+              "local_tick_ms_p95": 90.14769999976124,
+              "local_tick_ms_max": 176.74749999969208,
+              "local_tick_ms_mean": 32.492941249961405,
+              "timing_scope": "local wall-clock per engine.step() on this machine, including snapshot serialization; not a performance guarantee",
+              "completed_tasks": 6,
+              "generated_tasks": 16,
+              "admission_rate": 0.75,
+              "completion_rate": 0.5,
+              "revenue": 210.9,
+              "penalties": 67.23,
+              "net_profit": 143.67000000000002,
+              "late_completed_tasks": 4,
+              "penalized_tasks": 4,
+              "resource_holds": 0,
+              "resource_infeasible_pairs": 0,
+              "safety_holds": 0,
+              "separation_conflicts": 0,
+              "trajectory_conflicts": 0,
+              "minimum_separation_m": 6.123724356957945,
+              "route_failures": 0,
+              "astar_failures": 0,
+              "budget_exhaustions": 0,
+              "reassigned_tasks": 0,
+              "response_time_p95": 73,
+              "busy_utilization": 0.878125,
+              "path_efficiency": 1.0,
+              "deadhead_distance_m": 490.0,
+              "loaded_distance_m": 865.0,
+              "reposition_distance_m": 0.0,
+              "expired_tasks": 0,
+              "rejected_tasks": 4,
+              "waiting_tasks": 4,
+              "in_service_tasks": 2,
+              "ticks": 80
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

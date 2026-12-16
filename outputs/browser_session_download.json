@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "mode": "3d",
+  "scene": {
+    "width": 20,
+    "height": 14,
+    "buildings": [
+      {
+        "depth": 3,
+        "height": 8,
+        "id": "b1",
+        "width": 4,
+        "x": 1,
+        "y": 1
+      },
+      {
+        "depth": 3,
+        "height": 12,
+        "id": "b2",
+        "width": 5,
+        "x": 7,
+        "y": 1
+      },
+      {
+        "depth": 3,
+        "height": 7,
+        "id": "b3",
+        "width": 4,
+        "x": 14,
+        "y": 1
+      },
+      {
+        "depth": 4,
+        "height": 10,
+        "id": "b4",
+        "width": 4,
+        "x": 1,
+        "y": 8
+      },
+      {
+        "depth": 4,
+        "height": 9,
+        "id": "b5",
+        "width": 5,
+        "x": 7,
+        "y": 8
+      },
+      {
+        "depth": 4,
+        "height": 11,
+        "id": "b6",
+        "width": 4,
+        "x": 14,
+        "y": 8
+      }
+    ],
+    "pads": [
+      {
+        "altitude": 2,
+        "id": "pad-a",
+        "x": 0.5,
+        "y": 0.5
+      },
+      {
+        "altitude": 2,
+        "id": "pad-b",
+        "x": 19.5,
+        "y": 0.5
+      },
+      {
+        "altitude": 2,
+        "id": "pad-c",
+        "x": 10,
+        "y": 13.5
+      }
+    ],
+    "corridors": [
+      {
+        "id": "east-west",
+        "points": [
+          [
+            0,
+            6,
+            5
+          ],
+          [
+            20,
+            6,
+            5
+          ]
+        ]
+      },
+      {
+        "id": "north-south",
+        "points": [
+          [
+            6,
+            0,
+            5
+          ],
+          [
+            6,
+            14,
+            5
+          ]
+        ]
+      }
+    ]
+  },
+  "config": {
+    "width": 16,
+    "height": 12,
+    "drone_count": 5,
+    "ticks": 240,
+    "arrival_rate": 0.12,
+    "seed": 7,
+    "planning_horizon": null,
+    "queue_limit": 32,
+    "resume_at": null,
+    "max_wait": 120,
+    "solver": "python",
+    "reuse_routes": true,
+    "yield_idle": true
+  },
+  "starts": [
+    [
+      19,
+      0,
+      0
+    ],
+    [
+      19,
+      2,
+      0
+    ],
+    [
+      19,
+      4,
+      0
+    ],
+    [
+      0,
+      5,
+      0
+    ],
+    [
+      2,
+      5,
+      0
+    ]
+  ],
+  "ticks": 0,
+  "inputs": [],
+  "engine_events": [],
+  "options": {
+    "voxel_size_m": 1,
+    "max_altitude_m": 20,
+    "radius_m": 0.15,
+    "commitment_ticks": 24,
+    "cooldown_ticks": 5,
+    "pending_limit": 128,
+    "max_expansions": 50000,
+    "fleet_planner": "space_time_astar",
+    "admission_policy": "hysteresis",
+    "trajectory": "linear",
+    "dynamics": "none",
+    "dynamics_max_speed_m_s": 2,
+    "dynamics_max_acceleration_m_s2": 4,
+    "collision_model": "voxel",
+    "resource_model": "none",
+    "resource_payload_capacity_kg": 5,
+    "resource_battery_capacity_wh": 500,
+    "resource_energy_per_meter_wh": 1,
+    "resource_payload_energy_factor": 0.1,
+    "resource_battery_reserve_fraction": 0.1,
+    "resource_idle_recharge_wh_per_tick": 2,
+    "pricing_model": "manual",
+    "pricing_base_fare": 5,
+    "pricing_per_meter": 0.2,
+    "pricing_weight_fee_per_kg": 2,
+    "pricing_priority_surcharge": 0.2
+  }
+}

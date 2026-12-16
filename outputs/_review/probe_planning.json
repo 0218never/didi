@@ -1,0 +1,74 @@
+[
+  {
+    "name": "profile_30x20_10_120_seed3",
+    "cfg": {
+      "width": 30,
+      "height": 20,
+      "drone_count": 10,
+      "ticks": 120,
+      "arrival_rate": 0.3,
+      "seed": 3
+    },
+    "wall_s": 7.86,
+    "fails": 17,
+    "conflicts": 0,
+    "arrivals": 32,
+    "done": 26,
+    "calls": 863,
+    "failed_calls": 17,
+    "plan_time_s": 7.72,
+    "share": 0.982,
+    "ms_per_call": 8.94,
+    "round_calls": {
+      "0": 777,
+      "1": 86
+    },
+    "round_time": {
+      "0": 7.7,
+      "1": 0.02
+    },
+    "round_fails": {
+      "0": 17
+    },
+    "ticks_by_rounds": {
+      "1": 103,
+      "2": 17
+    }
+  },
+  {
+    "name": "profile_30x20_20_300_seed3",
+    "cfg": {
+      "width": 30,
+      "height": 20,
+      "drone_count": 20,
+      "ticks": 300,
+      "arrival_rate": 0.3,
+      "seed": 3
+    },
+    "wall_s": 111.65,
+    "fails": 200,
+    "conflicts": 0,
+    "arrivals": 84,
+    "done": 74,
+    "calls": 2938,
+    "failed_calls": 200,
+    "plan_time_s": 110.64,
+    "share": 0.991,
+    "ms_per_call": 37.66,
+    "round_calls": {
+      "0": 2084,
+      "1": 854
+    },
+    "round_time": {
+      "0": 110.52,
+      "1": 0.13
+    },
+    "round_fails": {
+      "0": 200
+    },
+    "ticks_by_rounds": {
+      "1": 169,
+      "2": 131
+    }
+  }
+]

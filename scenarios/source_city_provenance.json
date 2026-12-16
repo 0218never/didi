@@ -1,0 +1,19 @@
+{
+  "source_url": "https://raw.githubusercontent.com/tyrasd/osmtogeojson/c97381a0c86c0a021641dd47d7bea01fb5514716/test-cli/data/map.json",
+  "repository": "https://github.com/tyrasd/osmtogeojson",
+  "revision": "c97381a0c86c0a021641dd47d7bea01fb5514716",
+  "retrieved_date": "2026-12-15",
+  "retrieved_timezone": "Asia/Shanghai",
+  "raw_file": "source_city_osm_raw.json",
+  "raw_sha256": "fa77dbd22a538b70d4d8d2a71fc4b5265be74a9546f66b13c1f0a2cd2d2ce43a",
+  "license": "ODbL-1.0",
+  "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "attribution_url": "https://www.openstreetmap.org/copyright",
+  "source_timestamp": "2014-03-13T12:44:02Z",
+  "source_license_statement": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "location": "Sankt Michael / San Michele, Eppan / Appiano, South Tyrol, Italy",
+  "height_policy": "No measured heights in source. Every building uses an explicitly modeled default of 9 metres.",
+  "selection": "All complete closed building-tagged ways in the original map.json fixture, sorted by OSM way id. Relations and non-building features excluded.",
+  "scene_assumptions": "20 m margin. Five synthetic launch pads on the west margin. Conservative AABB collision model. Local equirectangular projection."
+}

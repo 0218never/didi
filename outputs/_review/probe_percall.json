@@ -1,0 +1,16 @@
+{
+  "wall_s": 108.24,
+  "calls": 2938,
+  "n_fail": 200,
+  "n_succ": 2738,
+  "sum_succ_ms": 428,
+  "sum_fail_ms": 106843,
+  "mean_succ_ms": 0.16,
+  "mean_fail_ms": 534.22,
+  "max_fail_ms": 614.04,
+  "max_succ_ms": 2.31,
+  "p50_fail_ms": 532.95,
+  "p90_fail_ms": 550.18,
+  "fails": 200,
+  "conflicts": 0
+}

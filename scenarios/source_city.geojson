@@ -1,0 +1,182 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/33748706",
+      "properties": {
+        "amenity": "place_of_worship",
+        "building": "yes",
+        "denomination": "catholic",
+        "name": "Pfarrkirche Sankt Michael",
+        "old_name": "Kapuzinerkirche zur Heimsuchung Mariens",
+        "religion": "christian",
+        "wheelchair": "yes",
+        "height_model": "assumed_default_9m_not_measured"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.2570937,
+              46.4552187
+            ],
+            [
+              11.2571261,
+              46.4549719
+            ],
+            [
+              11.2574846,
+              46.4549942
+            ],
+            [
+              11.2574786,
+              46.4550395
+            ],
+            [
+              11.2575715,
+              46.4550453
+            ],
+            [
+              11.2576569,
+              46.4550506
+            ],
+            [
+              11.257641,
+              46.4551715
+            ],
+            [
+              11.2577565,
+              46.4551787
+            ],
+            [
+              11.2577374,
+              46.4553249
+            ],
+            [
+              11.257567,
+              46.4553143
+            ],
+            [
+              11.2575566,
+              46.4553937
+            ],
+            [
+              11.2573601,
+              46.4553814
+            ],
+            [
+              11.2573703,
+              46.4553036
+            ],
+            [
+              11.2570345,
+              46.4552827
+            ],
+            [
+              11.2570433,
+              46.4552155
+            ],
+            [
+              11.2570937,
+              46.4552187
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/105582211",
+      "properties": {
+        "building": "yes",
+        "height_model": "assumed_default_9m_not_measured"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.2579365,
+              46.4550159
+            ],
+            [
+              11.2579094,
+              46.4551715
+            ],
+            [
+              11.2580235,
+              46.4551816
+            ],
+            [
+              11.2580373,
+              46.4551161
+            ],
+            [
+              11.2580278,
+              46.4551126
+            ],
+            [
+              11.2580442,
+              46.4550251
+            ],
+            [
+              11.2579365,
+              46.4550159
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/106227181",
+      "properties": {
+        "building": "yes",
+        "height_model": "assumed_default_9m_not_measured"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              11.2570676,
+              46.4555039
+            ],
+            [
+              11.2572652,
+              46.4554875
+            ],
+            [
+              11.2572186,
+              46.4553667
+            ],
+            [
+              11.2570496,
+              46.4553857
+            ],
+            [
+              11.2570586,
+              46.4554554
+            ],
+            [
+              11.256879,
+              46.4554532
+            ],
+            [
+              11.2568826,
+              46.4554992
+            ],
+            [
+              11.2570676,
+              46.4555039
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

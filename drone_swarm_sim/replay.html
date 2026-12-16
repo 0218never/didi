@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone dispatch replay</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f7;color:#162c42;font:14px/1.55 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:22px}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2{margin:0;font-size:23px;letter-spacing:.04em}
+h2{font-size:16px}
+header{margin-bottom:18px}
+section,aside,footer{background:white;border-radius:14px;padding:18px;border:1px solid #dbe3eb}
+article{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:16px}
+small,#meta,footer,.legend{color:#536881;font-size:13px}
+#map{display:block;width:100%;height:clamp(290px,51vh,590px);background:#132c43;border-radius:9px;margin:14px 0}
+button,select{border:1px solid #d8e1ea;background:white;color:inherit;border-radius:7px;padding:7px 10px;cursor:pointer;font:inherit}
+button:hover,select:hover{background:#edf4fc}
+#play{background:#1058bf;color:white;border-color:#1058bf;min-width:75px}
+input{accent-color:#1058bf}
+#seek{width:100%;margin:0 0 8px;cursor:pointer}
+nav{gap:6px}
+#clock{margin-left:auto}
+#counts{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;gap:8px}
+#counts div{background:#f1f5f9;padding:9px 12px;border-radius:8px}
+b{display:block;font-size:22px}
+#chart{width:100%;height:110px;cursor:crosshair}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+hr{border:0;border-top:1px solid #e1e8ef;margin:14px 0}
+#list{overflow:auto;max-height:178px}
+#list div{display:grid;grid-template-columns:1fr 1.2fr 1.5fr 1.2fr;align-items:center;padding:5px;border-bottom:1px solid #edf2f7;font-size:13px}
+footer{margin-top:16px}
+footer strong{color:#122e49;font-size:16px}
+@media(max-width:790px){article{grid-template-columns:minmax(0,1fr)}main{padding:10px}section,aside{padding:12px}#map{height:42vh}}
+</style>
+<main>
+<header><h1>Drone dispatch replay</h1><span id="meta"></span></header>
+<article>
+<section>
+<div class="row"><h2>Fleet map</h2><div class="legend"><span>◇ Pickup</span><span>□ Drop-off</span><label><input type="checkbox" id="tails" checked> Last 12 ticks</label></div></div>
+<svg id="map" role="img" aria-label="Current positions and goals"></svg>
+<input type="range" min="0" value="0" id="seek" aria-label="Replay position">
+<nav>
+<button id="play">▶ Play</button>
+<button id="prev" aria-label="Previous tick">−1</button>
+<button id="next" aria-label="Next tick">+1</button>
+<select id="speed" aria-label="Playback speed"><option value="2">2 ticks/s</option><option value="5" selected>5 ticks/s</option><option value="10">10 ticks/s</option><option value="20">20 ticks/s</option></select>
+<strong id="clock"></strong>
+</nav>
+</section>
+<aside>
+<h2>Current demand</h2>
+<div id="counts"></div>
+<div class="legend"><span style="color:#1856b5">━ Arrivals</span><span style="color:#077d6b">━ Completed</span><span style="color:#b4570b">━ Queue</span></div>
+<svg id="chart" viewBox="0 0 364 110" preserveAspectRatio="none" aria-label="Demand over time"></svg>
+<hr>
+<div class="row"><h2>Fleet</h2><small>ID · Status · Request · Cell</small></div>
+<div id="list"></div>
+</aside>
+</article>
+<footer id="summary"><h2>Run totals</h2></footer>
+<footer id="planner"><h2>Planner totals</h2></footer>
+</main>
+<script id="data" type="application/json">__RESULT__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const {grid:g,summary:s,config:c,drones,timeline,tasks} = JSON.parse(el("data").textContent);
+const end = timeline.length;
+const rows = [{arrived:0,completed:0,in_service:0,waiting:0,rejected:0,expired:0}, ...timeline];
+const palette = ["#69daff","#ffc157","#70e4b9","#efadff","#ff929d","#cedd79","#a4baff"];
+const labels = {arrived:"Arrivals",completed:"Completed",in_service:"In service",waiting:"Queued",rejected:"Rejected",expired:"Expired"};
+const percent = n => n == null ? "—" : (100*n).toFixed(1)+"%";
+el("meta").textContent = g.width+" × "+g.height+" grid · "+drones.length+" drones · Seed "+c.seed;
+function metrics(container, values){
+    for(const [key,value] of Object.entries(values)){
+        const item = document.createElement('div');
+        item.append(key+' ');
+        const number = document.createElement('strong');
+        number.textContent = value ?? '—';
+        item.append(number);
+        el(container).append(item);
+    }
+}
+metrics('summary',{"Completion":percent(s.completion_rate),"Path efficiency":percent(s.path_efficiency),
+    "Pickup P95 (ticks)":s.p95_pickup_response_time,"Peak queue":s.peak_queue,
+    "Blocked drone-ticks":s.route_planning_failures,"Conflicts":s.trajectory_conflicts});
+metrics('planner', {
+    "Precheck rejections": s.precheck_rejections,
+    "A* searches": s.astar_searches,
+    "A* failures": s.astar_failures,
+    "Routes reused": s.routes_reused,
+    "States expanded": s.search_expansions
+});
+const map = el("map"), seek = el("seek");
+seek.max = end;
+map.setAttribute("viewBox",[-.25,-.25,g.width+.5,g.height+.5].join(" "));
+map.innerHTML = '<defs><pattern id="tile" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#193952" stroke="#35546d" stroke-width=".028"/></pattern></defs>'+
+    '<rect width="'+g.width+'" height="'+g.height+'" fill="url(#tile)"/>'+
+    g.obstacles.map(([x,y])=>'<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#879aab" stroke="#193952" stroke-width=".06"/>').join("")+
+    '<g id="moving"></g>';
+const chart = el("chart"), cap = Math.max(1,s.generated_tasks);
+const px = i=>30+327*i/end;
+chart.innerHTML = [0,cap].map(y=>'<text x="1" y="'+(88-75*y/cap)+'" fill="#51637a" font-size="11">'+y+'</text>').join("")+
+    '<path d="M30 10H357 M30 85H357" stroke="#dae2ea"/><text x="30" y="105" font-size="11">0</text><text text-anchor="end" x="357" y="105" font-size="11">'+end+' ticks</text>'+
+    Object.entries({arrived:"#1856b5",completed:"#077d6b",waiting:"#b4570b"}).map(([key,color])=>
+    '<polyline fill="none" stroke="'+color+'" stroke-width="2" points="'+rows.map((r,i)=>px(i)+","+(85-75*r[key]/cap)).join(" ")+'"/>').join("")+
+    '<path id="cursor" stroke="#273e54" stroke-dasharray="3 2"/>';
+let tick=0,timer=null;
+function draw(t){
+    tick=Math.max(0,Math.min(end,t));
+    seek.value=tick;
+    el("clock").textContent=tick+" / "+end+" ticks";
+    el("cursor").setAttribute("d","M"+px(tick)+" 6V90");
+    el("counts").innerHTML=Object.entries(labels).map(([key,name])=>'<div><small>'+name+'</small><b>'+rows[tick][key]+'</b></div>').join("");
+    // Frames represent the end of the preceding movement, before new dispatches.
+    const active=new Map();
+    for(const task of tasks){
+        if(task.assigned_time!=null && task.assigned_time<tick && (task.completion_time==null || task.completion_time>tick))
+            active.set(task.drone_id,task);
+    }
+    let paths="",marks="",icons="",list="";
+    for(const d of drones){
+        const id=d.drone_id, [x,y]=d.trail[tick], color=palette[id%palette.length];
+        const a=active.get(id), loaded=a && a.pickup_time!=null && a.pickup_time<=tick;
+        if(el("tails").checked){
+            const points=d.trail.slice(Math.max(0,tick-12),tick+1).map(([u,v])=>(u+.5)+","+(v+.5));
+            paths+='<polyline points="'+points.join(" ")+'" fill="none" stroke="'+color+'" opacity=".64" stroke-width=".11" stroke-linejoin="round"/>';
+        }
+        if(a){
+            const [u,v]=loaded?a.destination:a.origin;
+            marks+='<rect x="-.27" y="-.27" width=".54" height=".54" transform="translate('+(u+.5)+' '+(v+.5)+') rotate('+(loaded?0:45)+')" fill="none" stroke="'+color+'" stroke-width=".075"><title>Request '+a.task_id+'</title></rect>';
+        }
+        icons+='<g transform="translate('+(x+.5)+' '+(y+.5)+')"><circle r=".38" fill="'+color+'" stroke="#102940" stroke-width=".05"/><text y=".13" text-anchor="middle" font-size=".39" font-weight="700" fill="#102940">'+id+'</text></g>';
+        list+='<div><span><span style="color:'+color+'">●</span> '+id+'</span><span>'+(!a?"Idle":loaded?"Delivery":"Pickup")+'</span><span>'+(a?"#"+a.task_id:"—")+'</span><span>('+x+', '+y+')</span></div>';
+    }
+    el("moving").innerHTML=paths+marks+icons;
+    el("list").innerHTML=list;
+    if(tick===end) stopPlayback();
+}
+function stopPlayback(){
+    clearInterval(timer);
+    timer=null;
+    el("play").textContent="▶ Play";
+}
+function startPlayback(){
+    if(tick===end)draw(0);
+    el("play").textContent="Ⅱ Pause";
+    timer=setInterval(()=>draw(tick+1),1000/Number(el("speed").value));
+}
+function jump(t){stopPlayback();draw(t)}
+el("play").onclick=()=>timer===null?startPlayback():stopPlayback();
+el("next").onclick=()=>jump(tick+1);
+el("prev").onclick=()=>jump(tick-1);
+el("tails").onchange=()=>draw(tick);
+el("speed").onchange=()=>{if(timer!==null){stopPlayback();startPlayback()}};
+seek.oninput=()=>jump(Number(seek.value));
+chart.onclick=e=>{
+    const rect=chart.getBoundingClientRect();
+    jump(Math.round(((e.clientX-rect.left)*364/rect.width-30)*end/327));
+};
+const preferred = Math.min(end - 1, Math.round(end * .6));
+let preview = 0;
+for(let i=1; i<end; i++){
+    if(rows[i].in_service && (!preview || Math.abs(i-preferred)<Math.abs(preview-preferred))){
+        preview=i;
+    }
+}
+draw(preview);
+</script>
+</html>
+

@@ -150,7 +150,12 @@ def scene_from_geojson(data: Mapping[str, Any] | str, *, coordinate_system: str 
                             origin = (x,y)
                         if abs(x-origin[0]) > 180:
                             raise ValueError('antimeridian-crossing geometry is unsupported')
-                        x, y = (EARTH_RADIUS*math.radians(x-origin[0])*math.cos(math.radians(origin[1])), EARTH_RADIUS*math.radians(y-origin[1]))
+                        # Round projected metres so libm differences between
+                        # platforms (for example Windows vs Linux) cannot leak
+                        # into scene bytes or reproducibility checks.
+                        x = round(EARTH_RADIUS * math.radians(x - origin[0])
+                                  * math.cos(math.radians(origin[1])), 6)
+                        y = round(EARTH_RADIUS * math.radians(y - origin[1]), 6)
                     ring.append([x,y])
                 if ring[0] != ring[-1]:
                     raise ValueError('polygon rings must be closed')

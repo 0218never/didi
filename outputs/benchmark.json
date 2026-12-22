@@ -15,7 +15,7 @@
       "reuse_routes": true,
       "yield_idle": true
     },
-    "seconds": 0.053055,
+    "seconds": 0.071143,
     "summary": {
       "astar_searches": 67,
       "astar_failures": 0,
@@ -71,7 +71,7 @@
       "reuse_routes": true,
       "yield_idle": true
     },
-    "seconds": 1.120585,
+    "seconds": 1.739206,
     "summary": {
       "astar_searches": 737,
       "astar_failures": 0,
@@ -127,7 +127,7 @@
       "reuse_routes": false,
       "yield_idle": true
     },
-    "seconds": 2.016059,
+    "seconds": 2.83933,
     "summary": {
       "astar_searches": 8493,
       "astar_failures": 0,
@@ -183,7 +183,7 @@
       "reuse_routes": true,
       "yield_idle": true
     },
-    "seconds": 1.15103,
+    "seconds": 1.578826,
     "summary": {
       "astar_searches": 734,
       "astar_failures": 0,
@@ -239,7 +239,7 @@
       "reuse_routes": true,
       "yield_idle": true
     },
-    "seconds": 0.157777,
+    "seconds": 0.183581,
     "summary": {
       "astar_searches": 329,
       "astar_failures": 0,
@@ -295,7 +295,7 @@
       "reuse_routes": true,
       "yield_idle": true
     },
-    "seconds": 0.142008,
+    "seconds": 0.190376,
     "summary": {
       "astar_searches": 291,
       "astar_failures": 0,
@@ -351,7 +351,7 @@
       "reuse_routes": true,
       "yield_idle": true
     },
-    "seconds": 3.237087,
+    "seconds": 5.037434,
     "summary": {
       "astar_searches": 598,
       "astar_failures": 0,

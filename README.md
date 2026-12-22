@@ -30,9 +30,9 @@ python run_session_server.py --port 8080
 
 三维机队还可选用 `prioritized_astar` 优先空间时间 A* 规划器：按输入优先级顺序逐机做时间扩展 A*，失败无人机原地停留且其起点在后续规划中始终被保留，规划结束后保守丢弃与失败静止起点冲突的较早路线并传播至稳定。通过 `UrbanSimulationEngine(..., fleet_planner="prioritized_astar")` 或 `python run_session_server.py --fleet-planner prioritized_astar` 选择，也会自动出现在启动器机队规划器下拉中；默认仍为 `space_time_astar` 且默认行为不变。它是可比较的替代实现，不完备，一个较晚失败可能丢弃较早路线。详见[优先空间时间规划](docs/URBAN_SIMULATION.md#prioritized-space-time-planning)。
 
-三维会话还可选用平滑轨迹层：`python run_session_server.py --trajectory catmull_rom`，默认 `linear` 保持既有行为不变；平滑曲线只作为同一时步端点之间的连续表示，并通过占用与机间距校验，失败时整步退回直线运动。详见[平滑轨迹](docs/URBAN_SIMULATION.md#smooth-trajectories)。
+三维会话还可选用平滑轨迹层：`python run_session_server.py --trajectory catmull_rom`，默认 `linear` 保持既有行为不变；三维体素与连续地图模式均支持，平滑曲线只作为同一时步端点之间的连续表示，并通过占用与机间距校验，失败时整步退回直线运动。详见[平滑轨迹](docs/URBAN_SIMULATION.md#smooth-trajectories)。
 
-三维会话还可选用动力学限值模块：`python run_session_server.py --dynamics limits`（`--dynamics-max-speed`、`--dynamics-max-acceleration` 默认 2.0 m/s 与 4.0 m/s²），默认 `--dynamics none` 保持既有行为不变。`limits` 对每步世界坐标路径做保守的切向速度/加速度上限校验：平滑曲线超限时整步退回直线，直线仍超限时整队保持原位，并分别记录 `dynamics_fallbacks` 与 `dynamics_holds`。模型按注册表名称选择，可通过 `register_dynamics_model` 替换；它不考虑曲率与姿态，不是完整刚体动力学模型。详见[可选动力学限值](docs/URBAN_SIMULATION.md#optional-dynamics-limits)。
+三维会话还可选用动力学限值模块：`python run_session_server.py --dynamics limits`（`--dynamics-max-speed`、`--dynamics-max-acceleration` 默认 2.0 m/s 与 4.0 m/s²），默认 `--dynamics none` 保持既有行为不变；三维体素与连续地图模式均支持。`limits` 对每步世界坐标路径做保守的切向速度/加速度上限校验：平滑曲线超限时整步退回直线，直线仍超限时整队保持原位，并分别记录 `dynamics_fallbacks` 与 `dynamics_holds`。模型按注册表名称选择，可通过 `register_dynamics_model` 替换；它不考虑曲率与姿态，不是完整刚体动力学模型。详见[可选动力学限值](docs/URBAN_SIMULATION.md#optional-dynamics-limits)。
 
 三维会话还可选用连续场景占用层：`python run_session_server.py --collision-model continuous`，默认 `voxel` 保持既有行为不变。连续模式在提交每步运动前按世界坐标米制检查建筑包围盒与动态阻塞体素 AABB（按净空膨胀）：平滑曲线失败时退回直线，直线也失败时整队保持原位并记录 `continuous_collision_holds`；建筑仍为保守 AABB，规划器目前仍搜索体素图。详见[可选连续碰撞层](docs/URBAN_SIMULATION.md#optional-continuous-collision-layer)。
 
@@ -64,11 +64,15 @@ python run_session_server.py --port 8080
 python run_launcher.py
 ```
 
-默认在 <http://127.0.0.1:8090> 打开启动页面；`--port` 可修改启动器端口，`--no-browser` 不自动打开浏览器，`--ready-timeout` 设置等待会话就绪的秒数。页面可选择三维/二维模式、`scenarios/` 中识别出的三维场景（`urban_demo.json`、`delft.json`、`delft_84300.json`、`source_city.json`，含“默认”选项与自定义路径输入；自定义路径也支持 CityJSON 与 3DBAG FeatureCollection）、分派求解器、机队规划器、准入策略、轨迹平滑器、动力学模型、碰撞模型、资源模型与订单定价模型，并调整会话端口、无人机数量、频率、体素尺寸、最大高度、队列上限和最大等待等数值参数。资源模型区域还提供载荷容量（kg）、电池容量（Wh）、空载能耗（Wh/m）、载荷能耗系数、电量储备比例（0–1）与静止充电速率（Wh/时步）六个数值输入；它们仅在资源模型非 `none` 时校验并传给会话服务器。订单定价区域提供定价模型下拉（默认 `manual`，标注“不启用/手动”）以及基础价、每米价格、每千克重量附加费和每单位优先级附加比例四个数值输入；它们仅在定价模型非 `manual` 时校验并分别以 `--pricing-base-fare`、`--pricing-per-meter`、`--pricing-weight-fee-per-kg`、`--pricing-priority-surcharge` 传给会话服务器，自动定价会用公式计算值覆盖订单传入的 `reward`。
+默认在 <http://127.0.0.1:8090> 打开启动页面；`--port` 可修改启动器端口，`--no-browser` 不自动打开浏览器，`--ready-timeout` 设置等待会话就绪的秒数。页面可选择三维/二维模式与地图模式（三维默认 `continuous` 连续地图，旧版 `voxel` 体素兼容模式需显式选择；二维仅支持 `voxel`）、`scenarios/` 中识别出的三维场景（`urban_demo.json`、`delft.json`、`delft_84300.json`、`source_city.json`，含“默认”选项与自定义路径输入；自定义路径也支持 CityJSON 与 3DBAG FeatureCollection）、分派求解器、机队规划器、准入策略、轨迹平滑器、动力学模型、碰撞模型、资源模型与订单定价模型，并调整会话端口、无人机数量、频率、最大高度、队列上限和最大等待等数值参数；体素尺寸仅在 `voxel` 模式使用。轨迹平滑器与动力学模型在三维 `continuous` 与 `voxel` 模式均可用。资源模型区域还提供载荷容量（kg）、电池容量（Wh）、空载能耗（Wh/m）、载荷能耗系数、电量储备比例（0–1）与静止充电速率（Wh/时步）六个数值输入；它们仅在资源模型非 `none` 时校验并传给会话服务器。订单定价区域提供定价模型下拉（默认 `manual`，标注“不启用/手动”）以及基础价、每米价格、每千克重量附加费和每单位优先级附加比例四个数值输入；它们仅在定价模型非 `manual` 时校验并分别以 `--pricing-base-fare`、`--pricing-per-meter`、`--pricing-weight-fee-per-kg`、`--pricing-priority-surcharge` 传给会话服务器，自动定价会用公式计算值覆盖订单传入的 `reward`。连续地图参数区域提供连续时步（`--tick-seconds`）、最大速度（`--max-speed`）、动力学最大速度（`--dynamics-max-speed`）、动力学最大加速度（`--dynamics-max-acceleration`）、规划采样数（`--planner-sample-count`）、规划随机种子（`--planner-seed`）与可选的规划时域（`--planning-horizon`），仅在 `continuous` 模式且取值非默认时传给会话服务器；`voxel`/二维模式下这些输入禁用且不会提交。
 
-选择已带元数据的场景时，启动页面会读取其推荐参数并自动填入，例如 `source_city.json` 推荐体素 5 m、最大高度 150 m，`delft.json` 与 `delft_84300.json` 均推荐体素 5 m、最大高度 50 m；手动把体素尺寸/最大高度设置到导致 3D 体积超过 200000 体素时，启动器会在启动前拒绝并给出推荐值，不再把无效参数交给会话服务器。
+启动器页面还提供“运营与结算（连续地图）”区域（仅启动器表单，不代表浏览器会话页面新增面板）：设施/充电模型下拉（`facility_model`，选项来自 `facility_model_names()`，默认 `none` 不启用，`basic` 启用设施/充电）与起降位默认容量 `pad_capacity`（正整数，默认 1）；应急模型下拉（`emergency_model`，来自 `emergency_model_names()`，默认 `none`）；结算/成本模型下拉（`settlement_model`，默认 `none`，可选 `basic`）与八个费率输入（`settlement_energy_per_meter`、`settlement_battery_depreciation_per_meter`、`settlement_charging_fee_per_order`、`settlement_maintenance_fee_per_order`、`settlement_pad_fee_per_order`、`settlement_insurance_fee_per_order`、`settlement_labor_fee_per_order`、`settlement_commission_rate`，默认值来自 `DEFAULT_SETTLEMENT_RATES`）；以及可选的无人机 profile JSON 文件路径 `drone_profiles_file`。这些选项仅在连续 3D 模式生效，`voxel`/2D 模式下控件禁用，程序化构建命令时传入非默认值会被 `ValueError` 拒绝。仅非默认值才传入 `--facility-model`、`--pad-capacity`、`--emergency-model`；选择非 `none` 结算模型时传入 `--settlement-model` 与全部八个 `--settlement-*` 费率（即使费率等于默认值），结算模型为 `none` 时费率不校验也不传入；profile 路径非空时传入 `--drone-profiles-file`。所有费率必须为有限非负数，`commission_rate` 还须在 `[0, 1]`。`emergency_model=basic` 在启动前要求 `resource_model` 非 `none` 且 `facility_model=basic`；profile 文件要求地图模式为连续且资源模型已启用。profile 文件必须存在、可读且为 JSON 列表，每个元素是一架无人机的 profile 对象，顺序对应无人机编号，元素数必须等于 `--drones`；对象可覆盖 `payload_capacity_kg`、`battery_capacity_wh`、`energy_per_meter_wh`、`payload_energy_factor`、`battery_reserve_fraction`、`idle_recharge_wh_per_tick` 六个设置并可选字符串 `label`，省略字段继承资源模型参数，未知字段会被服务端拒绝。默认连续命令不会因这些新控件增加任何参数，旧版 `voxel` 命令行为保持不变。
 
-启动器的策略下拉不硬编码名称，而是在渲染页面和构建命令时实时读取注册表：`drone_swarm_sim.policies` 的分派策略、机队规划器与准入策略，`drone_swarm_sim.trajectory` 的轨迹平滑器，`drone_swarm_sim.dynamics` 的动力学模型，`drone_swarm_sim.collision` 的碰撞模型（`collision_model_names()`，当前为 `voxel` 与 `continuous`），`drone_swarm_sim.resources` 的资源模型（`resource_model_names()`，内置 `none` 与 `basic`），以及 `drone_swarm_sim.pricing` 的定价模型（`pricing_model_names()`，内置 `manual` 与 `ride_hailing`）。因此新增并注册的策略、平滑器、动力学模型、资源模型或定价模型（例如通过插件模块注册）会自动出现在页面选项中，无需修改启动器；刷新页面即可看到当前进程内新注册的名称。平滑器默认 `linear`、动力学模型默认 `none`、碰撞模型默认 `voxel`、资源模型默认 `none`、定价模型默认 `manual`，页面标注为“不启用”（定价模型标注“不启用/手动”），仅在选择非默认项时才分别传入 `--trajectory <名称>`、`--dynamics <名称>`、`--collision-model <名称>`、`--resource-model <名称>` 或 `--pricing-model <名称>`；已选名称若未注册会被拒绝。选择非 `manual` 定价模型时会同时传入四个定价参数，其中任一参数非法（bool、负数、NaN、inf）都会在启动前被拒绝。碰撞模型目前只用于轨迹/物理运动校验，规划器仍基于体素网格；资源模型为 `basic` 时会同时传入六个资源参数。需要独立命令行开关的其他模块可通过 `drone_swarm_sim.launcher_modules.register_launcher_module` 注册，启动器会在“扩展模块”区域自动渲染对应复选框，并按 `flag`/`arg` 拼接参数；`available=False` 的条目会禁用并标注“未实现”，选中时会被拒绝。
+选择已带元数据的场景时，启动页面会读取其推荐参数并自动填入，例如 `source_city.json` 推荐体素 5 m、最大高度 150 m，`delft.json` 与 `delft_84300.json` 均推荐体素 5 m、最大高度 50 m。连续地图模式只自动填入最大高度与推荐无人机数量，不套用体素尺寸推荐（体素尺寸在连续模式下被忽略且不会传入 `--voxel-size`），因此在默认连续模式下选择 `source_city.json` 等场景不会因推荐体素尺寸而触发服务端拒绝；`voxel` 模式保留原有体素/高度推荐，并在手动设置导致 3D 体积超过 200000 体素时于启动前拒绝并给出推荐值。
+
+启动器的策略下拉不硬编码名称，而是在渲染页面和构建命令时实时读取注册表：`drone_swarm_sim.policies` 的分派策略、机队规划器与准入策略，`drone_swarm_sim.trajectory` 的轨迹平滑器，`drone_swarm_sim.dynamics` 的动力学模型，`drone_swarm_sim.collision` 的碰撞模型（`collision_model_names()`，当前为 `voxel` 与 `continuous`），`drone_swarm_sim.resources` 的资源模型（`resource_model_names()`，内置 `none` 与 `basic`），以及 `drone_swarm_sim.pricing` 的定价模型（`pricing_model_names()`，内置 `manual` 与 `ride_hailing`）。设施/充电模型来自 `facility_model_names()`（`none`/`basic`），应急模型来自 `emergency_model_names()`（`none`/`basic`），结算模型来自 `SETTLEMENT_MODEL_NAMES`（`none`/`basic`）。因此新增并注册的策略、平滑器、动力学模型、资源模型或定价模型（例如通过插件模块注册）会自动出现在页面选项中，无需修改启动器；刷新页面即可看到当前进程内新注册的名称。平滑器默认 `linear`、动力学模型默认 `none`、碰撞模型默认 `voxel`、资源模型默认 `none`、定价模型默认 `manual`、设施/充电模型默认 `none`、应急模型默认 `none`、结算模型默认 `none`，页面标注为“不启用”（定价模型标注“不启用/手动”），仅在选择非默认项时才分别传入 `--trajectory <名称>`、`--dynamics <名称>`、`--collision-model <名称>`、`--resource-model <名称>`、`--pricing-model <名称>`、`--facility-model <名称>`、`--emergency-model <名称>` 或 `--settlement-model <名称>`；已选名称若未注册会被拒绝。选择非 `manual` 定价模型时会同时传入四个定价参数，其中任一参数非法（bool、负数、NaN、inf）都会在启动前被拒绝。碰撞模型目前只用于轨迹/物理运动校验，规划器仍基于体素网格；资源模型为 `basic` 时会同时传入六个资源参数。需要独立命令行开关的其他模块可通过 `drone_swarm_sim.launcher_modules.register_launcher_module` 注册，启动器会在“扩展模块”区域自动渲染对应复选框，并按 `flag`/`arg` 拼接参数；`available=False` 的条目会禁用并标注“未实现”，选中时会被拒绝。
+
+三维默认地图模式为 `continuous`：启动命令会传入 `--map-mode continuous`，且不会传递连续服务不接受的体素专用参数（如非默认的 `--voxel-size`）；非默认的 `--trajectory`、`--dynamics` 以及非默认动力学限值（`--dynamics-max-speed`、`--dynamics-max-acceleration`）在连续模式下也会传给服务。连续模式下启动页面会禁用并提示体素尺寸、机队规划器、准入策略与碰撞模型切换，但轨迹平滑器与动力学模型可选；在 `build_command` 层面，向连续模式传入非默认的机队规划器、准入策略或不受支持的碰撞模型会得到明确的 `ValueError`，2D 模式搭配 `continuous` 同样会被拒绝。需要旧版行为时请显式选择地图模式 `voxel`，此时保留体素尺寸、轨迹/动力学与规划器切换等原有参数。为兼容旧版程序化调用，未显式提供 `map_mode` 但传入非默认体素尺寸或机队规划器时仍走 `voxel` 模式；网页表单始终显式提交 `map_mode`。
 
 ```python
 from drone_swarm_sim.launcher_modules import register_launcher_module
@@ -83,7 +87,7 @@ register_launcher_module({
 })
 ```
 
-启动器自身支持可重复的 `--plugin-module MODULE`：它在创建 HTTP 服务前导入指定 Python 模块，使插件可以先注册策略、平滑器、动力学模型、资源模型、定价模型或扩展启动器模块。例如 `python run_launcher.py --plugin-module my_plugins`。点击“一键启动会话”后，启动器以 `sys.executable` 和 `run_session_server.py` 启动子进程（不使用 shell），等待 `http://127.0.0.1:<会话端口>/api/state` 就绪后跳转到会话页面；若启动失败，则显示日志文件路径与日志末尾。会话日志默认写入 `outputs/launcher_session.log`，非默认会话端口写入 `outputs/launcher_session_<端口>.log`。启动器本身不修改仿真算法或默认配置，只有服务端实际接受并实现的参数才会被加入启动命令；定价模型为默认 `manual` 时不会加入任何定价参数，启动命令与旧版保持一致。
+启动器自身支持可重复的 `--plugin-module MODULE`：它在创建 HTTP 服务前导入指定 Python 模块，使插件可以先注册策略、平滑器、动力学模型、资源模型、定价模型或扩展启动器模块。例如 `python run_launcher.py --plugin-module my_plugins`。点击“一键启动会话”后，启动器以 `sys.executable` 和 `run_session_server.py` 启动子进程（不使用 shell），等待 `http://127.0.0.1:<会话端口>/api/state` 就绪后跳转到会话页面；若启动失败，则显示日志文件路径与日志末尾。会话日志默认写入 `outputs/launcher_session.log`，非默认会话端口写入 `outputs/launcher_session_<端口>.log`。启动器本身不修改仿真算法或默认配置，只有服务端实际接受并实现的参数才会被加入启动命令；定价模型为默认 `manual` 时不会加入任何定价参数，选择 `voxel` 且使用默认连续参数时启动命令与旧版保持一致。
 
 ## 使用带来源的建筑样本
 
@@ -149,6 +153,25 @@ python -m venv .venv
 npm install --prefix outputs/browser-tools playwright@1.57.0
 node scripts/browser_smoke.cjs
 ```
+
+## 场景库与无头实验（P0 EXP-01 / SIM-06）
+
+`scenarios/library.json` 是带版本号的实验场景清单（当前 `schema_version: 1`、`library_version: p0-exp-01-v1`），根目录的 `run_scenario_library.py` 是仅依赖标准库的确定性无头运行器。它只调用现有引擎、规划器与只读账本，不修改任何模拟默认值或旧版体素行为，也不接入浏览器、启动器或服务。
+
+```powershell
+python run_scenario_library.py --help
+python run_scenario_library.py --list
+python run_scenario_library.py --quick
+python run_scenario_library.py
+python run_scenario_library.py --scenario continuous_dynamic_obstacles,legacy_voxel_baseline --repeat 2
+python run_scenario_library.py --manifest scenarios/library.json --output outputs/scenario_library_report.json
+```
+
+默认运行清单内全部 `implemented` 场景，写出 `outputs/scenario_library_report.json`、同名 `.md` 以及 `outputs/scenario_library_report_events/<id>.jsonl` 事件日志。`--quick` 只运行清单中标记 `quick` 的子集；`--scenario` 可重复或逗号分隔；`--repeat N` 以相同种子/配置重复运行并比较确定性摘要；`--no-events` 关闭事件日志。`planned` 条目不会运行，会在报告的 `skipped` 中以原因列出；声明了可选 `scipy`/`ortools` 求解器但当前环境未安装的场景会标记为 `skipped_optional_solver`，不计为失败。
+
+当前可运行覆盖（10 个）：连续正常基线、连续高峰突发、资源 + 异构机队 profile、设施/充电（home pads）、低电量应急返航/备降（`emergency_model=basic` 及其资源/设施前提）、连续动态障碍（即时与未来日程 AABB）、按单结算/成本（`settlement_model=basic` + `ride_hailing` 定价）、人工维护生命周期、旧版体素兼容基线，以及有界的规模/压力场景。每个场景声明场景来源、引擎模式、机队、种子、时步数、引擎选项、确定性订单轨迹配方（到达突发、优先级、奖励、重量、截止时步、迟到罚金）及可选障碍/生命周期注入。订单端点由引擎自身的自由规划节点（连续）或最大自由体素连通分量（旧体素）确定性采样，并在创建订单前排除所有声明障碍体积。报告记录订单漏斗与完成率、收入/罚金/净利、启用结算时的 `owner_net`/`platform_profit`/`overall_profit`、资源/能量、应急、障碍、设施/生命周期、安全/间距、搜索/规划计数、配置指纹、场景/种子/配置/轨迹/事件日志哈希及本机墙钟耗时；并检查订单轨迹与记录输入一致、订单账本守恒及重建一致、零记录冲突、最小间距、可选结算恒等式和场景期望最小值。
+
+仍为 `planned`、暂不能诚实运行的家庭：`bad_weather`、`drone_fault`（自动/概率故障；目前只有人工生命周期命令）、`pad_outage`（运行时起降位/充电位关闭）、`no_fly_zone`、`comm_loss`、`multi_operator`；清单每项写明 `reason`。完整字段、轨迹配方、注入格式、检查项、覆盖表与限制见[三维运行说明的场景库章节](docs/URBAN_SIMULATION.md)。新增场景时在 `scenarios/library.json` 加入 `implemented` 条目（必填 `id`、`name`、`description`、`family`、`status`、`engine`、`scene`、`seed`、`ticks`、`fleet.count`、`engine_options`、`config`、`orders`；可选 `injections`、`expect`、`notes`、`tags`、`quick`），其余字段约定和取值配方见清单内说明及三维运行说明。清单/参数错误会在运行前明确报告；快速测试命令为 `python -m unittest discover -s tests -p "test_scenario_library.py" -v`（只用合成小场景，不运行完整场景库）。所有结果是种子化算法仿真，不是真实飞行安全证明；耗时是本机局部观测。
 
 ## 版本管理与 CI
 

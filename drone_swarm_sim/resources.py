@@ -22,12 +22,17 @@ Mission energy is the empty pickup leg plus the loaded delivery leg::
 
 Dispatch feasibility requires ``weight_kg <= payload_capacity_kg`` and
 ``battery_wh >= mission_energy + reserve_fraction * battery_capacity_wh``.
+The continuous engine's opt-in ``emergency_model="basic"`` adds an estimated
+empty return leg from the delivery destination to a usable pad on top of that
+budget (see ``drone_swarm_sim/emergency.py`` and the continuous-session
+documentation); the resource model itself is unchanged.
 Actual detours can still exceed the estimate and trigger the engine's runtime
 resource guard; a held step recharges stationary drones so they can recover.
 """
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 
 #: Settings accepted by the built-in configurable resource model.
 RESOURCE_SETTING_NAMES = (
@@ -38,6 +43,12 @@ RESOURCE_SETTING_NAMES = (
     "battery_reserve_fraction",
     "idle_recharge_wh_per_tick",
 )
+
+#: Optional informational label accepted in a per-drone profile.
+DRONE_PROFILE_LABEL = "label"
+
+#: All fields accepted in a per-drone resource profile.
+DRONE_PROFILE_FIELDS = frozenset(RESOURCE_SETTING_NAMES + (DRONE_PROFILE_LABEL,))
 
 DEFAULT_PAYLOAD_CAPACITY_KG = 5.0
 DEFAULT_BATTERY_CAPACITY_WH = 500.0
@@ -105,6 +116,86 @@ def validate_resource_settings(
         "battery_reserve_fraction": reserve,
         "idle_recharge_wh_per_tick": recharge,
     }
+
+
+def _profile_fields(profile, index):
+    """Return a public-field mapping for one profile mapping/object."""
+    if isinstance(profile, Mapping):
+        return dict(profile)
+    if profile is None or isinstance(
+            profile, (str, bytes, bytearray, int, float, bool)):
+        raise ValueError(
+            f"drone_profiles[{index}] must be a mapping or attribute object")
+    state = getattr(profile, "__dict__", None)
+    if isinstance(state, Mapping):
+        return {key: value for key, value in state.items()
+                if not str(key).startswith("_")}
+    fields = {name: getattr(profile, name) for name in DRONE_PROFILE_FIELDS
+              if hasattr(profile, name)}
+    if not fields:
+        raise ValueError(
+            f"drone_profiles[{index}] must be a mapping or attribute object "
+            "with resource profile fields")
+    return fields
+
+
+def normalize_drone_profiles(profiles, *, drone_count, defaults=None):
+    """Validate per-drone profiles and inherit missing settings from defaults.
+
+    ``profiles`` is a sequence of mappings or attribute objects, one per drone
+    in drone index order.  Each profile may override any subset of the six
+    :data:`RESOURCE_SETTING_NAMES`; missing fields are copied from
+    ``defaults`` (the engine-level resource settings).  An optional string
+    ``label`` is kept for informational purposes only.  Unknown fields are
+    rejected.  The result is a list of fully resolved profile dictionaries
+    (all six settings plus ``label`` when supplied), or ``None`` when no
+    profiles were supplied.
+    """
+    if type(drone_count) is not int or drone_count < 1:
+        raise ValueError("drone_count must be a positive integer")
+    base = validate_resource_settings(**dict(defaults or {}))
+    if profiles is None:
+        return None
+    if isinstance(profiles, (str, bytes, bytearray, Mapping)):
+        raise ValueError(
+            "drone_profiles must be a sequence of profile mappings or "
+            "objects, one per drone")
+    try:
+        items = list(profiles)
+    except TypeError:
+        raise ValueError(
+            "drone_profiles must be a sequence of profile mappings or "
+            "objects, one per drone") from None
+    if len(items) != drone_count:
+        raise ValueError(
+            f"drone_profiles must contain exactly {drone_count} profiles "
+            f"(one per drone); got {len(items)}")
+    normalized = []
+    for index, profile in enumerate(items):
+        fields = _profile_fields(profile, index)
+        unknown = sorted((str(key) for key in fields
+                          if key not in DRONE_PROFILE_FIELDS))
+        if unknown:
+            raise ValueError(
+                f"drone_profiles[{index}] has unknown field(s): "
+                + ", ".join(unknown))
+        merged = dict(base)
+        for name in RESOURCE_SETTING_NAMES:
+            if name in fields:
+                merged[name] = fields[name]
+        try:
+            settings = validate_resource_settings(**merged)
+        except ValueError as exc:
+            raise ValueError(f"drone_profiles[{index}]: {exc}") from None
+        entry = {name: settings[name] for name in RESOURCE_SETTING_NAMES}
+        if DRONE_PROFILE_LABEL in fields:
+            label = fields[DRONE_PROFILE_LABEL]
+            if not isinstance(label, str):
+                raise ValueError(
+                    f"drone_profiles[{index}].label must be a string")
+            entry[DRONE_PROFILE_LABEL] = label
+        normalized.append(entry)
+    return normalized
 
 
 class _NoneResourceModel:

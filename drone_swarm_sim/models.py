@@ -77,6 +77,13 @@ class Task:
     penalty_applied: float = 0.0
     penalty_reason: Optional[str] = None
     weight_kg: float = 0.0
+    # Actual continuous-world distance (metres) moved by the assigned drone
+    # while this task was in its pickup / delivery leg.  Only the continuous
+    # 3D engine accumulates these; legacy 2D/voxel tasks and task records
+    # created directly keep the zero defaults.  They are the distance basis of
+    # the opt-in per-order settlement ledger (see settlement.py).
+    pickup_distance_m: float = 0.0
+    delivery_distance_m: float = 0.0
 
     @property
     def status(self) -> str:

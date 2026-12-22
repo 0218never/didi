@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import threading
 import unittest
 import urllib.error
@@ -28,6 +29,11 @@ class _DummyTrajectorySmoother:
 class _DummyAssignmentPolicy:
     def solve(self, costs, context=None):
         return []
+
+
+class _DummyAdmissionPolicy:
+    def decide(self, waiting, limit, resume_at, paused):
+        return True, paused
 
 
 class _DummyPricingModel:
@@ -116,6 +122,29 @@ class SceneDiscoveryTests(unittest.TestCase):
         ):
             self.assertIn(expected, page, expected)
 
+    def test_page_exposes_continuous_default_map_mode_controls(self) -> None:
+        page = run_launcher.render_page()
+        for expected in (
+            'name="map_mode"',
+            '<option value="continuous" selected>continuous（默认，连续地图）</option>',
+            '<option value="voxel">voxel（旧版 3D 体素兼容）</option>',
+            'name="tick_seconds"', 'name="max_speed_m_s"',
+            'name="dynamics_max_speed_m_s"',
+            'name="dynamics_max_acceleration_m_s2"',
+            'name="planner_sample_count"', 'name="planner_seed"',
+            'name="planning_horizon"',
+            "连续地图参数",
+            "--tick-seconds", "--max-speed", "--planner-sample-count",
+            "--planner-seed", "--planning-horizon",
+            "--dynamics-max-speed", "--dynamics-max-acceleration",
+            "三维 continuous 与 voxel 模式均支持",
+            "连续地图模式固定为 space_time_astar",
+            "连续地图模式固定为 hysteresis",
+            "连续地图模式不使用体素尺寸",
+            "syncMapMode",
+        ):
+            self.assertIn(expected, page, expected)
+
     def test_page_exposes_pricing_controls(self) -> None:
         page = run_launcher.render_page()
         for expected in (
@@ -129,6 +158,44 @@ class SceneDiscoveryTests(unittest.TestCase):
         ):
             self.assertIn(expected, page, expected)
 
+    def test_page_exposes_operations_and_settlement_controls(self) -> None:
+        page = run_launcher.render_page()
+        for expected in (
+            "运营与结算（连续地图）",
+            'name="facility_model"',
+            "facility_model_names()",
+            '<option value="none" selected>none（不启用设施/充电）</option>',
+            "basic（启用设施/充电）",
+            'name="pad_capacity"',
+            'min="1"',
+            "起降位默认容量",
+            'name="emergency_model"',
+            "emergency_model_names()",
+            "none（不启用）",
+            "basic（低电量应急返航/备降）",
+            'name="settlement_model"',
+            "basic（按单成本结算）",
+            'name="drone_profiles_file"',
+            'placeholder="例如 profiles.json"',
+            "元素数必须等于无人机数量",
+            "voxel/2D 模式下这些控件被禁用",
+            "'facility_model','pad_capacity','emergency_model','settlement_model'",
+            "'drone_profiles_file'",
+        ):
+            self.assertIn(expected, page, expected)
+        for key, flag, label, default, _minimum, _maximum in (
+            run_launcher.SETTLEMENT_NUMERIC_FIELDS
+        ):
+            self.assertIn(f'name="{key}"', page, key)
+            self.assertIn(label, page, label)
+            self.assertIn(flag, page, flag)
+            self.assertIn(
+                f'<input id="{key}" name="{key}" type="number" '
+                f'value="{run_launcher._format_number(default)}"',
+                page,
+                key,
+            )
+
 
 class BuildCommandTests(unittest.TestCase):
     @staticmethod
@@ -141,11 +208,14 @@ class BuildCommandTests(unittest.TestCase):
         self.assertEqual(command[0], sys.executable)
         self.assertEqual(command[1], str(run_launcher.SERVER_SCRIPT))
         self.assertEqual(self._value(command, "--mode"), "3d")
+        self.assertEqual(self._value(command, "--map-mode"), "continuous")
         self.assertNotIn("--scene", command)
         self.assertEqual(self._value(command, "--port"), "8080")
         self.assertEqual(self._value(command, "--drones"), "5")
         self.assertEqual(self._value(command, "--hz"), "2")
-        self.assertEqual(self._value(command, "--voxel-size"), "1")
+        # Continuous mode does not use the voxel grid, so voxel-only flags and
+        # non-default continuous overrides stay out of the default command.
+        self.assertNotIn("--voxel-size", command)
         self.assertEqual(self._value(command, "--max-altitude"), "20")
         self.assertEqual(self._value(command, "--queue-limit"), "32")
         self.assertEqual(self._value(command, "--max-wait"), "120")
@@ -157,10 +227,265 @@ class BuildCommandTests(unittest.TestCase):
         self.assertNotIn("--collision-model", command)
         self.assertNotIn("--resource-model", command)
         self.assertNotIn("--pricing-model", command)
+        for flag in ("--tick-seconds", "--max-speed", "--planner-sample-count",
+                     "--planner-seed", "--planning-horizon"):
+            self.assertNotIn(flag, command)
         for _key, flag, *_rest in run_launcher.RESOURCE_NUMERIC_FIELDS:
             self.assertNotIn(flag, command)
         for _key, flag, *_rest in run_launcher.PRICING_NUMERIC_FIELDS:
             self.assertNotIn(flag, command)
+
+    def test_operations_and_settlement_defaults_omit_all_new_flags(self) -> None:
+        defaults = {
+            "facility_model": "none",
+            "pad_capacity": "1",
+            "emergency_model": "none",
+            "settlement_model": "none",
+            "drone_profiles_file": "",
+        }
+        for key, _flag, _label, default, _minimum, _maximum in (
+            run_launcher.SETTLEMENT_NUMERIC_FIELDS
+        ):
+            defaults[key] = run_launcher._format_number(default)
+        for options in ({}, {"map_mode": "continuous"}, defaults):
+            with self.subTest(options=options):
+                command = run_launcher.build_command(options)
+                self.assertEqual(self._value(command, "--map-mode"), "continuous")
+                for flag in (
+                    "--facility-model", "--pad-capacity", "--emergency-model",
+                    "--settlement-model", "--drone-profiles-file",
+                ):
+                    self.assertNotIn(flag, command, flag)
+                for _key, flag, *_rest in run_launcher.SETTLEMENT_NUMERIC_FIELDS:
+                    self.assertNotIn(flag, command, flag)
+
+    def test_facility_emergency_and_pad_capacity_flags(self) -> None:
+        command = run_launcher.build_command({"facility_model": "basic"})
+        self.assertEqual(self._value(command, "--facility-model"), "basic")
+        self.assertNotIn("--pad-capacity", command)
+        self.assertNotIn("--emergency-model", command)
+
+        command = run_launcher.build_command({"pad_capacity": "3"})
+        self.assertEqual(self._value(command, "--pad-capacity"), "3")
+        self.assertNotIn("--facility-model", command)
+
+        command = run_launcher.build_command({
+            "facility_model": "basic",
+            "pad_capacity": "2",
+            "emergency_model": "basic",
+            "resource_model": "basic",
+        })
+        self.assertEqual(self._value(command, "--facility-model"), "basic")
+        self.assertEqual(self._value(command, "--pad-capacity"), "2")
+        self.assertEqual(self._value(command, "--emergency-model"), "basic")
+        self.assertEqual(self._value(command, "--resource-model"), "basic")
+
+    def test_settlement_model_passes_all_rates_with_defaults(self) -> None:
+        command = run_launcher.build_command({"settlement_model": "basic"})
+        self.assertEqual(self._value(command, "--settlement-model"), "basic")
+        for key, flag, _label, default, _minimum, _maximum in (
+            run_launcher.SETTLEMENT_NUMERIC_FIELDS
+        ):
+            self.assertEqual(
+                self._value(command, flag), run_launcher._format_number(default),
+                key,
+            )
+
+    def test_settlement_rates_map_to_each_flag(self) -> None:
+        values = {
+            "settlement_energy_per_meter": "0.011",
+            "settlement_battery_depreciation_per_meter": "0.012",
+            "settlement_charging_fee_per_order": "0.013",
+            "settlement_maintenance_fee_per_order": "0.014",
+            "settlement_pad_fee_per_order": "0.015",
+            "settlement_insurance_fee_per_order": "0.016",
+            "settlement_labor_fee_per_order": "0.017",
+            "settlement_commission_rate": "0.18",
+        }
+        command = run_launcher.build_command({
+            "settlement_model": "basic", **values,
+        })
+        for key, flag, _label, _default, _minimum, _maximum in (
+            run_launcher.SETTLEMENT_NUMERIC_FIELDS
+        ):
+            self.assertEqual(self._value(command, flag), values[key], key)
+
+    def test_zero_settlement_rates_are_valid(self) -> None:
+        command = run_launcher.build_command({
+            "settlement_model": "basic",
+            **{key: "0" for key, *_rest in run_launcher.SETTLEMENT_NUMERIC_FIELDS},
+        })
+        for _key, flag, *_rest in run_launcher.SETTLEMENT_NUMERIC_FIELDS:
+            self.assertEqual(self._value(command, flag), "0", flag)
+
+    def test_default_settlement_model_omits_and_ignores_rate_settings(self) -> None:
+        for value in ("", "none", None):
+            with self.subTest(settlement_model=value):
+                command = run_launcher.build_command({
+                    "settlement_model": value,
+                    "settlement_energy_per_meter": "-1",
+                    "settlement_commission_rate": "2",
+                })
+                self.assertNotIn("--settlement-model", command)
+                for _key, flag, *_rest in run_launcher.SETTLEMENT_NUMERIC_FIELDS:
+                    self.assertNotIn(flag, command, flag)
+
+    def test_drone_profiles_file_is_forwarded_with_enabled_resource_model(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "profiles.json"
+            path.write_text(
+                json.dumps([{"label": f"drone-{index}"} for index in range(5)]),
+                encoding="utf-8",
+            )
+            command = run_launcher.build_command({
+                "resource_model": "basic",
+                "drone_profiles_file": str(path),
+            })
+            self.assertEqual(
+                Path(self._value(command, "--drone-profiles-file")).resolve(),
+                path.resolve(),
+            )
+            command = run_launcher.build_command({
+                "resource_model": "basic",
+                "drone_profiles_file": "",
+            })
+            self.assertNotIn("--drone-profiles-file", command)
+
+    def test_drone_profiles_file_must_exist_and_be_a_json_list(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "missing.json"
+            with self.assertRaises(ValueError) as caught:
+                run_launcher.build_command({
+                    "resource_model": "basic",
+                    "drone_profiles_file": str(missing),
+                })
+            self.assertIn("不存在", str(caught.exception))
+
+            for name, content in (
+                ("invalid.json", "{not json"),
+                ("object.json", '{"label": "not-a-list"}'),
+                ("entries.json", '["not-an-object"]'),
+            ):
+                path = Path(directory) / name
+                path.write_text(content, encoding="utf-8")
+                with self.subTest(name=name):
+                    with self.assertRaises(ValueError):
+                        run_launcher.build_command({
+                            "resource_model": "basic",
+                            "drone_profiles_file": str(path),
+                        })
+
+    def test_operations_options_are_rejected_outside_continuous_mode(self) -> None:
+        for mode_options in ({"map_mode": "voxel"}, {"mode": "2d"}):
+            for extra in (
+                {"facility_model": "basic"},
+                {"pad_capacity": "2"},
+                {"emergency_model": "basic"},
+                {"settlement_model": "basic"},
+                {"drone_profiles_file": "profiles.json"},
+            ):
+                with self.subTest(mode_options=mode_options, extra=extra):
+                    with self.assertRaises(ValueError) as caught:
+                        run_launcher.build_command({**mode_options, **extra})
+                    self.assertIn("连续地图模式", str(caught.exception))
+
+    def test_voxel_and_2d_default_operations_values_stay_legacy(self) -> None:
+        for options in (
+            {"map_mode": "voxel"},
+            {"mode": "2d"},
+            {"mode": "2d", "map_mode": "voxel"},
+        ):
+            with self.subTest(options=options):
+                command = run_launcher.build_command({
+                    **options,
+                    "facility_model": "none",
+                    "pad_capacity": "1",
+                    "emergency_model": "none",
+                    "settlement_model": "none",
+                    "drone_profiles_file": "",
+                })
+                self.assertEqual(self._value(command, "--map-mode"), "voxel")
+                for flag in (
+                    "--facility-model", "--pad-capacity", "--emergency-model",
+                    "--settlement-model", "--drone-profiles-file",
+                ):
+                    self.assertNotIn(flag, command, flag)
+                for _key, flag, *_rest in run_launcher.SETTLEMENT_NUMERIC_FIELDS:
+                    self.assertNotIn(flag, command, flag)
+
+    def test_emergency_basic_prerequisites_are_validated_locally(self) -> None:
+        with self.assertRaises(ValueError) as caught:
+            run_launcher.build_command({"emergency_model": "basic"})
+        self.assertIn("resource_model", str(caught.exception))
+
+        with self.assertRaises(ValueError) as caught:
+            run_launcher.build_command({
+                "emergency_model": "basic", "resource_model": "basic",
+            })
+        self.assertIn("facility_model", str(caught.exception))
+
+        with self.assertRaises(ValueError) as caught:
+            run_launcher.build_command({
+                "emergency_model": "basic", "facility_model": "basic",
+            })
+        self.assertIn("resource_model", str(caught.exception))
+
+        command = run_launcher.build_command({
+            "emergency_model": "basic",
+            "resource_model": "basic",
+            "facility_model": "basic",
+        })
+        self.assertEqual(self._value(command, "--emergency-model"), "basic")
+        self.assertEqual(self._value(command, "--resource-model"), "basic")
+        self.assertEqual(self._value(command, "--facility-model"), "basic")
+
+    def test_drone_profiles_file_requires_enabled_resource_model(self) -> None:
+        for resource_model in ("", "none", None):
+            with self.subTest(resource_model=resource_model):
+                with self.assertRaises(ValueError) as caught:
+                    run_launcher.build_command({
+                        "drone_profiles_file": "profiles.json",
+                        "resource_model": resource_model,
+                    })
+                self.assertIn("resource_model", str(caught.exception))
+
+    def test_rejects_unknown_operations_models_and_invalid_values(self) -> None:
+        for options in (
+            {"facility_model": "does_not_exist"},
+            {"emergency_model": "does_not_exist"},
+            {"settlement_model": "does_not_exist"},
+            {"pad_capacity": "0"},
+            {"pad_capacity": "-1"},
+            {"pad_capacity": "1.5"},
+            {"pad_capacity": "many"},
+            {"pad_capacity": True},
+        ):
+            with self.subTest(options=options):
+                with self.assertRaises(ValueError):
+                    run_launcher.build_command(options)
+
+        for key, _flag, _label, _default, _minimum, _maximum in (
+            run_launcher.SETTLEMENT_NUMERIC_FIELDS
+        ):
+            for value in ("-0.1", "nan", "inf", "not-a-number", True):
+                with self.subTest(key=key, value=value):
+                    with self.assertRaises(ValueError):
+                        run_launcher.build_command({
+                            "settlement_model": "basic", key: value,
+                        })
+        for value in ("1.5", "2", -0.1):
+            with self.subTest(commission_rate=value):
+                with self.assertRaises(ValueError):
+                    run_launcher.build_command({
+                        "settlement_model": "basic",
+                        "settlement_commission_rate": value,
+                    })
+
+    def test_operations_registries_supply_defaults_and_names(self) -> None:
+        self.assertEqual(run_launcher.facility_model_names(), ["none", "basic"])
+        self.assertEqual(run_launcher.emergency_model_names(), ["none", "basic"])
+        self.assertEqual(run_launcher.settlement_model_names(), ["none", "basic"])
+        self.assertEqual(run_launcher.DEFAULT_PAD_CAPACITY, 1)
 
     def test_maps_every_option(self) -> None:
         command = run_launcher.build_command({
@@ -180,6 +505,7 @@ class BuildCommandTests(unittest.TestCase):
             "max_wait": "60",
         })
         self.assertEqual(self._value(command, "--mode"), "2d")
+        self.assertEqual(self._value(command, "--map-mode"), "voxel")
         self.assertEqual(self._value(command, "--scene"), "scenarios/delft.json")
         self.assertEqual(self._value(command, "--solver"), "auction")
         self.assertEqual(self._value(command, "--trajectory"), "catmull_rom")
@@ -249,15 +575,25 @@ class BuildCommandTests(unittest.TestCase):
         command = run_launcher.build_command({"scene": "scenarios/urban_sample.geojson"})
         self.assertEqual(self._value(command, "--scene"), "scenarios/urban_sample.geojson")
 
-    def test_source_city_default_volume_is_rejected_with_recommendation(self) -> None:
+    def test_source_city_default_continuous_ignores_voxel_recommendation(self) -> None:
+        command = run_launcher.build_command({"scene": "scenarios/source_city.json"})
+        self.assertEqual(self._value(command, "--map-mode"), "continuous")
+        self.assertEqual(self._value(command, "--scene"), "scenarios/source_city.json")
+        self.assertNotIn("--voxel-size", command)
+        self.assertEqual(self._value(command, "--max-altitude"), "20")
+
+    def test_source_city_voxel_volume_is_rejected_with_recommendation(self) -> None:
         with self.assertRaises(ValueError) as caught:
-            run_launcher.build_command({"scene": "scenarios/source_city.json"})
+            run_launcher.build_command({
+                "map_mode": "voxel", "scene": "scenarios/source_city.json",
+            })
         message = str(caught.exception)
         self.assertIn("200000", message)
         self.assertIn("推荐", message)
 
     def test_source_city_accepts_recommended_voxel_and_altitude(self) -> None:
         command = run_launcher.build_command({
+            "map_mode": "voxel",
             "scene": "scenarios/source_city.json",
             "voxel_size": 5,
             "max_altitude": 150,
@@ -282,12 +618,205 @@ class BuildCommandTests(unittest.TestCase):
 
     def test_trajectory_and_dynamics_build_server_flags(self) -> None:
         command = run_launcher.build_command(
-            {"trajectory": "catmull_rom", "dynamics": "limits"}
+            {"map_mode": "voxel", "trajectory": "catmull_rom", "dynamics": "limits"}
         )
         self.assertEqual(self._value(command, "--trajectory"), "catmull_rom")
         self.assertEqual(self._value(command, "--dynamics"), "limits")
         self.assertNotIn("--smooth-trajectory", command)
         self.assertNotIn("--dynamics-model", command)
+
+    def test_explicit_voxel_map_mode_preserves_legacy_command(self) -> None:
+        command = run_launcher.build_command({
+            "map_mode": "voxel",
+            "voxel_size": "2.5",
+            "trajectory": "catmull_rom",
+            "dynamics": "limits",
+            "fleet_planner": "prioritized_astar",
+            "collision_model": "continuous",
+        })
+        self.assertEqual(self._value(command, "--map-mode"), "voxel")
+        self.assertEqual(self._value(command, "--voxel-size"), "2.5")
+        self.assertEqual(self._value(command, "--trajectory"), "catmull_rom")
+        self.assertEqual(self._value(command, "--dynamics"), "limits")
+        self.assertEqual(self._value(command, "--fleet-planner"), "prioritized_astar")
+        self.assertEqual(self._value(command, "--collision-model"), "continuous")
+        for flag in ("--tick-seconds", "--max-speed", "--planner-sample-count",
+                     "--planner-seed", "--planning-horizon"):
+            self.assertNotIn(flag, command)
+
+    def test_legacy_options_without_map_mode_keep_voxel_compatibility(self) -> None:
+        for options in (
+            {"fleet_planner": "prioritized_astar"},
+            {"voxel_size": "5"},
+        ):
+            with self.subTest(options=options):
+                command = run_launcher.build_command(options)
+                self.assertEqual(self._value(command, "--map-mode"), "voxel")
+        for options in (
+            {"max_altitude": "50"},
+            {"collision_model": "continuous"},
+            {"solver": "auction"},
+        ):
+            with self.subTest(options=options):
+                command = run_launcher.build_command(options)
+                self.assertEqual(self._value(command, "--map-mode"), "continuous")
+
+    def test_2d_map_mode_rejects_continuous_and_uses_voxel(self) -> None:
+        command = run_launcher.build_command({"mode": "2d"})
+        self.assertEqual(self._value(command, "--map-mode"), "voxel")
+        self.assertIn("--voxel-size", command)
+        for options in (
+            {"mode": "2d", "map_mode": "continuous"},
+            {"mode": "2d", "map_mode": "bogus"},
+            {"mode": "3d", "map_mode": "bogus"},
+        ):
+            with self.subTest(options=options):
+                with self.assertRaises(ValueError):
+                    run_launcher.build_command(options)
+        # 2D/legacy ignores continuous-only settings instead of forwarding
+        # flags the service would reject outside continuous mode.
+        command = run_launcher.build_command({
+            "mode": "2d",
+            "tick_seconds": "2",
+            "max_speed_m_s": "5",
+            "planner_sample_count": "64",
+            "planner_seed": "3",
+            "planning_horizon": "10",
+        })
+        for flag in ("--tick-seconds", "--max-speed", "--planner-sample-count",
+                     "--planner-seed", "--planning-horizon"):
+            self.assertNotIn(flag, command)
+
+    def test_continuous_numeric_flags_and_defaults(self) -> None:
+        defaults = run_launcher.build_command({"map_mode": "continuous"})
+        for flag in ("--tick-seconds", "--max-speed", "--planner-sample-count",
+                     "--planner-seed", "--planning-horizon"):
+            self.assertNotIn(flag, defaults)
+        command = run_launcher.build_command({
+            "map_mode": "continuous",
+            "tick_seconds": "0.5",
+            "max_speed_m_s": "3.5",
+            "planner_sample_count": "128",
+            "planner_seed": "7",
+            "planning_horizon": "20",
+        })
+        self.assertEqual(self._value(command, "--map-mode"), "continuous")
+        self.assertEqual(self._value(command, "--tick-seconds"), "0.5")
+        self.assertEqual(self._value(command, "--max-speed"), "3.5")
+        self.assertEqual(self._value(command, "--planner-sample-count"), "128")
+        self.assertEqual(self._value(command, "--planner-seed"), "7")
+        self.assertEqual(self._value(command, "--planning-horizon"), "20")
+        # Blank/missing continuous fields fall back to the server defaults.
+        command = run_launcher.build_command({
+            "map_mode": "continuous",
+            "tick_seconds": "",
+            "max_speed_m_s": None,
+            "planner_sample_count": "",
+            "planner_seed": None,
+            "planning_horizon": "",
+        })
+        for flag in ("--tick-seconds", "--max-speed", "--planner-sample-count",
+                     "--planner-seed", "--planning-horizon"):
+            self.assertNotIn(flag, command)
+
+    def test_rejects_invalid_continuous_values(self) -> None:
+        cases = (
+            {"tick_seconds": "0"}, {"tick_seconds": "-1"}, {"tick_seconds": "nan"},
+            {"tick_seconds": "inf"}, {"tick_seconds": "fast"},
+            {"tick_seconds": True},
+            {"max_speed_m_s": "0"}, {"max_speed_m_s": "-0.1"},
+            {"max_speed_m_s": "nan"}, {"max_speed_m_s": "inf"},
+            {"planner_sample_count": "-1"}, {"planner_sample_count": "1.5"},
+            {"planner_sample_count": "many"},
+            {"planner_seed": "1.5"}, {"planner_seed": "seed"},
+            {"planning_horizon": "0"}, {"planning_horizon": "-1"},
+            {"planning_horizon": "1.5"}, {"planning_horizon": "later"},
+        )
+        for options in cases:
+            with self.subTest(options=options):
+                with self.assertRaises(ValueError):
+                    run_launcher.build_command({"map_mode": "continuous", **options})
+
+    def test_continuous_rejects_unsupported_voxel_only_options(self) -> None:
+        cases = (
+            {"fleet_planner": "prioritized_astar"},
+        )
+        for options in cases:
+            with self.subTest(options=options):
+                with self.assertRaises(ValueError):
+                    run_launcher.build_command({"map_mode": "continuous", **options})
+        name = "test_continuous_admission"
+        policies.register_admission_policy(name, _DummyAdmissionPolicy())
+        try:
+            with self.assertRaises(ValueError):
+                run_launcher.build_command({
+                    "map_mode": "continuous", "admission_policy": name,
+                })
+        finally:
+            policies.unregister_admission_policy(name)
+
+    def test_continuous_accepts_trajectory_and_dynamics_flags(self) -> None:
+        command = run_launcher.build_command({
+            "map_mode": "continuous",
+            "trajectory": "catmull_rom",
+            "dynamics": "limits",
+        })
+        self.assertEqual(self._value(command, "--trajectory"), "catmull_rom")
+        self.assertEqual(self._value(command, "--dynamics"), "limits")
+        self.assertNotIn("--dynamics-max-speed", command)
+        self.assertNotIn("--dynamics-max-acceleration", command)
+        # Without an explicit map_mode, 3D defaults to continuous and still
+        # forwards the selected trajectory/dynamics model.
+        default_command = run_launcher.build_command({
+            "trajectory": "catmull_rom", "dynamics": "limits",
+        })
+        self.assertEqual(self._value(default_command, "--map-mode"), "continuous")
+        self.assertEqual(self._value(default_command, "--trajectory"), "catmull_rom")
+        self.assertEqual(self._value(default_command, "--dynamics"), "limits")
+        for options in (
+                {"trajectory": "does_not_exist"},
+                {"dynamics": "does_not_exist"}):
+            with self.subTest(options=options):
+                with self.assertRaises(ValueError):
+                    run_launcher.build_command({"map_mode": "continuous", **options})
+
+    def test_continuous_dynamics_limit_flags(self) -> None:
+        defaults = run_launcher.build_command({
+            "map_mode": "continuous", "dynamics": "limits",
+        })
+        self.assertNotIn("--dynamics-max-speed", defaults)
+        self.assertNotIn("--dynamics-max-acceleration", defaults)
+        command = run_launcher.build_command({
+            "map_mode": "continuous",
+            "dynamics": "limits",
+            "dynamics_max_speed_m_s": "3.5",
+            "dynamics_max_acceleration_m_s2": "6",
+        })
+        self.assertEqual(self._value(command, "--dynamics-max-speed"), "3.5")
+        self.assertEqual(self._value(command, "--dynamics-max-acceleration"), "6")
+        for options in (
+                {"dynamics_max_speed_m_s": "0"},
+                {"dynamics_max_speed_m_s": "nan"},
+                {"dynamics_max_acceleration_m_s2": "-1"},
+                {"dynamics_max_acceleration_m_s2": "fast"}):
+            with self.subTest(options=options):
+                with self.assertRaises(ValueError):
+                    run_launcher.build_command({"map_mode": "continuous", **options})
+
+    def test_continuous_collision_model_validation(self) -> None:
+        command = run_launcher.build_command({
+            "map_mode": "continuous", "collision_model": "continuous",
+        })
+        self.assertEqual(self._value(command, "--collision-model"), "continuous")
+        with mock.patch.object(
+            run_launcher.collision, "collision_model_names",
+            return_value=["voxel", "continuous", "bogus_collision"],
+        ):
+            with self.assertRaises(ValueError):
+                run_launcher.build_command({
+                    "map_mode": "continuous",
+                    "collision_model": "bogus_collision",
+                })
 
     def test_rejects_unknown_trajectory_and_dynamics(self) -> None:
         for options in (
@@ -452,7 +981,7 @@ class BuildCommandTests(unittest.TestCase):
         trajectory.register_trajectory_smoother(name, _DummyTrajectorySmoother())
         try:
             self.assertIn('value="test_custom_smoother"', run_launcher.render_page())
-            command = run_launcher.build_command({"trajectory": name})
+            command = run_launcher.build_command({"map_mode": "voxel", "trajectory": name})
             self.assertEqual(self._value(command, "--trajectory"), name)
         finally:
             trajectory.unregister_trajectory_smoother(name)
@@ -528,7 +1057,7 @@ class BuildCommandTests(unittest.TestCase):
 
     def test_form_options_merge_custom_scene_and_modules(self) -> None:
         form = {
-            "mode": ["3d"], "scene": ["scenarios/delft.json"],
+            "mode": ["3d"], "map_mode": ["voxel"], "scene": ["scenarios/delft.json"],
             "scene_custom": ["scenarios/urban_demo.json"],
             "solver": ["greedy"], "fleet_planner": ["space_time_astar"],
             "admission_policy": ["hysteresis"], "trajectory": ["catmull_rom"],
@@ -543,6 +1072,7 @@ class BuildCommandTests(unittest.TestCase):
         })
         try:
             options = run_launcher.options_from_form(form)
+            self.assertEqual(options["map_mode"], "voxel")
             self.assertEqual(options["scene"], "scenarios/urban_demo.json")
             self.assertEqual(options["trajectory"], "catmull_rom")
             self.assertEqual(options["dynamics"], "limits")
@@ -555,6 +1085,82 @@ class BuildCommandTests(unittest.TestCase):
             self.assertIn("--test-form-flag", command)
         finally:
             launcher_modules.unregister_launcher_module("test_form_module")
+
+    def test_form_options_map_mode_defaults(self) -> None:
+        self.assertEqual(
+            run_launcher.options_from_form({"mode": ["3d"]})["map_mode"], "continuous"
+        )
+        self.assertEqual(
+            run_launcher.options_from_form({"mode": ["2d"]})["map_mode"], "voxel"
+        )
+        self.assertEqual(
+            run_launcher.options_from_form({"mode": ["3d"], "map_mode": [""]})["map_mode"],
+            "continuous",
+        )
+        self.assertEqual(
+            run_launcher.options_from_form({"mode": ["3d"], "map_mode": ["voxel"]})["map_mode"],
+            "voxel",
+        )
+
+    def test_form_options_continuous_defaults(self) -> None:
+        options = run_launcher.options_from_form({"mode": ["3d"]})
+        self.assertEqual(options["tick_seconds"], "1")
+        self.assertEqual(options["max_speed_m_s"], "2")
+        self.assertEqual(options["dynamics_max_speed_m_s"], "2")
+        self.assertEqual(options["dynamics_max_acceleration_m_s2"], "4")
+        self.assertEqual(options["planner_sample_count"], "384")
+        self.assertEqual(options["planner_seed"], "0")
+        self.assertEqual(options["planning_horizon"], "")
+        command = run_launcher.build_command(options)
+        self.assertEqual(self._value(command, "--map-mode"), "continuous")
+        for flag in ("--tick-seconds", "--max-speed", "--planner-sample-count",
+                     "--planner-seed", "--planning-horizon",
+                     "--dynamics-max-speed", "--dynamics-max-acceleration"):
+            self.assertNotIn(flag, command)
+
+    def test_form_options_merge_continuous_fields(self) -> None:
+        options = run_launcher.options_from_form({
+            "mode": ["3d"],
+            "map_mode": ["continuous"],
+            "tick_seconds": ["0.5"],
+            "max_speed_m_s": ["3.5"],
+            "dynamics_max_speed_m_s": ["2.5"],
+            "dynamics_max_acceleration_m_s2": ["5.5"],
+            "planner_sample_count": ["128"],
+            "planner_seed": ["7"],
+            "planning_horizon": ["20"],
+        })
+        self.assertEqual(options["tick_seconds"], "0.5")
+        self.assertEqual(options["max_speed_m_s"], "3.5")
+        self.assertEqual(options["dynamics_max_speed_m_s"], "2.5")
+        self.assertEqual(options["dynamics_max_acceleration_m_s2"], "5.5")
+        self.assertEqual(options["planner_sample_count"], "128")
+        self.assertEqual(options["planner_seed"], "7")
+        self.assertEqual(options["planning_horizon"], "20")
+        command = run_launcher.build_command(options)
+        self.assertEqual(self._value(command, "--tick-seconds"), "0.5")
+        self.assertEqual(self._value(command, "--max-speed"), "3.5")
+        self.assertEqual(self._value(command, "--dynamics-max-speed"), "2.5")
+        self.assertEqual(self._value(command, "--dynamics-max-acceleration"), "5.5")
+        self.assertEqual(self._value(command, "--planner-sample-count"), "128")
+        self.assertEqual(self._value(command, "--planner-seed"), "7")
+        self.assertEqual(self._value(command, "--planning-horizon"), "20")
+
+    def test_form_options_missing_continuous_controls_still_build(self) -> None:
+        options = run_launcher.options_from_form({"mode": ["3d"], "map_mode": ["continuous"]})
+        options["tick_seconds"] = ""
+        options["max_speed_m_s"] = ""
+        options["dynamics_max_speed_m_s"] = ""
+        options["dynamics_max_acceleration_m_s2"] = ""
+        options["planner_sample_count"] = ""
+        options["planner_seed"] = ""
+        options["planning_horizon"] = ""
+        command = run_launcher.build_command(options)
+        self.assertEqual(self._value(command, "--map-mode"), "continuous")
+        for flag in ("--tick-seconds", "--max-speed", "--planner-sample-count",
+                     "--planner-seed", "--planning-horizon",
+                     "--dynamics-max-speed", "--dynamics-max-acceleration"):
+            self.assertNotIn(flag, command)
 
     def test_plugin_modules_are_forwarded_to_session_server(self) -> None:
         original = list(run_launcher.PLUGIN_MODULES)
@@ -596,6 +1202,74 @@ class BuildCommandTests(unittest.TestCase):
         self.assertEqual(options["pricing_per_meter"], "0.2")
         self.assertEqual(options["pricing_weight_fee_per_kg"], "2")
         self.assertEqual(options["pricing_priority_surcharge"], "0.2")
+
+    def test_form_options_operations_and_settlement_defaults(self) -> None:
+        options = run_launcher.options_from_form({"mode": ["3d"]})
+        self.assertEqual(options["facility_model"], "none")
+        self.assertEqual(options["pad_capacity"], "1")
+        self.assertEqual(options["emergency_model"], "none")
+        self.assertEqual(options["settlement_model"], "none")
+        self.assertEqual(options["drone_profiles_file"], "")
+        for key, _flag, _label, default, _minimum, _maximum in (
+            run_launcher.SETTLEMENT_NUMERIC_FIELDS
+        ):
+            self.assertEqual(
+                options[key], run_launcher._format_number(default), key
+            )
+        command = run_launcher.build_command(options)
+        for flag in (
+            "--facility-model", "--pad-capacity", "--emergency-model",
+            "--settlement-model", "--drone-profiles-file",
+        ):
+            self.assertNotIn(flag, command, flag)
+        for _key, flag, *_rest in run_launcher.SETTLEMENT_NUMERIC_FIELDS:
+            self.assertNotIn(flag, command, flag)
+
+    def test_form_options_merge_operations_and_settlement_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "profiles.json"
+            path.write_text(
+                json.dumps([{"label": f"drone-{index}"} for index in range(5)]),
+                encoding="utf-8",
+            )
+            form = {
+                "mode": ["3d"],
+                "map_mode": ["continuous"],
+                "facility_model": ["basic"],
+                "pad_capacity": ["2"],
+                "emergency_model": ["basic"],
+                "resource_model": ["basic"],
+                "settlement_model": ["basic"],
+                "settlement_energy_per_meter": ["0.011"],
+                "settlement_battery_depreciation_per_meter": ["0.012"],
+                "settlement_charging_fee_per_order": ["0.013"],
+                "settlement_maintenance_fee_per_order": ["0.014"],
+                "settlement_pad_fee_per_order": ["0.015"],
+                "settlement_insurance_fee_per_order": ["0.016"],
+                "settlement_labor_fee_per_order": ["0.017"],
+                "settlement_commission_rate": ["0.18"],
+                "drone_profiles_file": [str(path)],
+            }
+            options = run_launcher.options_from_form(form)
+            self.assertEqual(options["facility_model"], "basic")
+            self.assertEqual(options["pad_capacity"], "2")
+            self.assertEqual(options["emergency_model"], "basic")
+            self.assertEqual(options["settlement_model"], "basic")
+            self.assertEqual(options["drone_profiles_file"], str(path))
+            self.assertEqual(options["settlement_commission_rate"], "0.18")
+            command = run_launcher.build_command(options)
+            self.assertEqual(self._value(command, "--facility-model"), "basic")
+            self.assertEqual(self._value(command, "--pad-capacity"), "2")
+            self.assertEqual(self._value(command, "--emergency-model"), "basic")
+            self.assertEqual(self._value(command, "--settlement-model"), "basic")
+            for key, flag, _label, _default, _minimum, _maximum in (
+                run_launcher.SETTLEMENT_NUMERIC_FIELDS
+            ):
+                self.assertEqual(self._value(command, flag), options[key], key)
+            self.assertEqual(
+                Path(self._value(command, "--drone-profiles-file")).resolve(),
+                path.resolve(),
+            )
 
     def test_form_options_merge_pricing_fields(self) -> None:
         options = run_launcher.options_from_form({
@@ -687,12 +1361,29 @@ class LauncherHttpTests(unittest.TestCase):
             'name="pricing_model"', 'value="manual"', 'value="ride_hailing"',
             'name="pricing_base_fare"', 'name="pricing_per_meter"',
             'name="pricing_weight_fee_per_kg"', 'name="pricing_priority_surcharge"',
+            "运营与结算（连续地图）",
+            'name="facility_model"', "none（不启用设施/充电）",
+            "basic（启用设施/充电）", 'name="pad_capacity"',
+            'name="emergency_model"', "basic（低电量应急返航/备降）",
+            'name="settlement_model"', "basic（按单成本结算）",
+            'name="settlement_energy_per_meter"',
+            'name="settlement_battery_depreciation_per_meter"',
+            'name="settlement_charging_fee_per_order"',
+            'name="settlement_maintenance_fee_per_order"',
+            'name="settlement_pad_fee_per_order"',
+            'name="settlement_insurance_fee_per_order"',
+            'name="settlement_labor_fee_per_order"',
+            'name="settlement_commission_rate"',
+            'name="drone_profiles_file"',
             'name="port"', 'value="8080"', 'name="drones"', 'name="hz"',
             'name="voxel_size"', 'name="max_altitude"', 'name="queue_limit"', 'name="max_wait"',
+            'name="dynamics_max_speed_m_s"', 'name="dynamics_max_acceleration_m_s2"',
             "扩展模块", "未实现",
         ):
             self.assertIn(expected, page, expected)
         self.assertNotIn('name="smooth_trajectory"', page)
+        self.assertNotIn("连续地图模式不支持轨迹平滑器", page)
+        self.assertNotIn("连续地图模式不支持动力学模型", page)
         self.assertIn("linear（不启用）", page)
         self.assertIn("none（不启用）", page)
         self.assertNotIn("scenarios/default.json", page)
@@ -793,6 +1484,32 @@ class LauncherHttpTests(unittest.TestCase):
         start.assert_not_called()
         self.assertIn("参数无效", body)
         self.assertIn("返回启动器", body)
+
+    def test_launch_rejects_invalid_operations_option_without_spawning(self) -> None:
+        request = urllib.request.Request(
+            self.base + "/launch",
+            data=urllib.parse.urlencode({
+                "mode": "3d",
+                "port": "8080",
+                "settlement_model": "basic",
+                "settlement_commission_rate": "1.5",
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        opener = urllib.request.build_opener(_NoRedirect)
+        with mock.patch.object(run_launcher, "start_session") as start:
+            with self.assertRaises(urllib.error.HTTPError) as caught:
+                opener.open(request, timeout=5)
+            error = caught.exception
+            try:
+                self.assertEqual(error.code, 400)
+                body = error.read().decode("utf-8")
+            finally:
+                error.close()
+        start.assert_not_called()
+        self.assertIn("参数无效", body)
+        self.assertIn("佣金", body)
 
     def test_unknown_path_returns_404(self) -> None:
         opener = urllib.request.build_opener(_NoRedirect)

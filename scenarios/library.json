@@ -1,0 +1,642 @@
+{
+  "schema_version": 1,
+  "library_version": "p0-exp-01-v1",
+  "description": "Versioned P0 experiment-governance scenario library (EXP-01/EXP-02/EXP-03 inputs, SIM-06 artefacts). Scenario records name the engine, scene, fleet, seed, horizon, opt-in engine options, a deterministic order-trace recipe and optional obstacle/lifecycle injections. 'implemented' entries are runnable by run_scenario_library.py; 'planned' entries document unavailable families with the reason they cannot yet be run honestly. All scenarios are seeded algorithm simulations, not flight-safety evidence. Scene paths are relative to this manifest.",
+  "order_trace_notes": {
+    "endpoint_pool": "Order endpoints are sampled deterministically from the engine's own free planner nodes (continuous) or free voxels of the largest static component (legacy voxel). With prefer_scene_pads=true, free scene pads fill the pool first. Any endpoint lying inside a volume declared by any obstacle injection is excluded before sampling, and each order is still validated by the engine when created.",
+    "seeded_rng": "Two independent generators are derived from sha256(scenario_id|seed|'endpoints' or 'orders'); no global random state or Python hash() is used.",
+    "per_order_draw_order": "priority, weight_kg, deadline_ticks, reward (only for random_uniform), late_penalty. 'cycle' specs index by serial order number and consume no random draw.",
+    "value_modes": {
+      "fixed": "{\"mode\":\"fixed\",\"value\": ...}",
+      "cycle": "{\"mode\":\"cycle\",\"values\": [...]}",
+      "random_int": "{\"mode\":\"random_int\",\"min\": int, \"max\": int}",
+      "random_uniform": "{\"mode\":\"random_uniform\",\"min\": number, \"max\": number, \"decimals\": 0..12}",
+      "distance_formula": "reward only: max(0, (base + per_meter*distance_m + weight_fee_per_kg*weight_kg) * (1 + priority_surcharge*priority)), rounded to 6 decimals; distance_m is continuous Euclidean or legacy Manhattan metres",
+      "fraction_of_reward": "late_penalty only: uniform(min_fraction, max_fraction) * realized reward, rounded to decimals"
+    }
+  },
+  "injection_notes": {
+    "obstacles": "Immediate engine.update_obstacles commands queued at at_tick (applied at the start of that tick's step). Continuous: add=[{id,min:[x,y,z],max:[x,y,z]}], remove=[id]. Legacy voxel: add/remove are lists of [x,y,z] voxel cells.",
+    "obstacle_schedule": "engine.schedule_obstacles events queued at queue_tick (default 0) with effective_tick strictly later. Same add/remove payloads as obstacles. The runner queues each event separately.",
+    "drone_status": "Manual lifecycle commands via engine.set_drone_status queued at at_tick: {drone_id,status,duration_ticks?,reason?}. Only the continuous engine supports these. Commands rejected at queue time (for example because the drone has an active task) are reported under injections.skipped and fail the scenario; commands accepted but ignored at application remain visible as drone_status_ignored events."
+  },
+  "expectation_notes": "Optional 'expect' minima: completed_tasks_min, obstacle_events_min, emergency_events_min (returns + landings + requeues), lifecycle_changes_min, facility_charge_events_min (charge_started events), settlement_records_min (settled_tasks), settlement_completed_min, resource_infeasible_pairs_min, penalties_min, penalized_or_expired_min, expired_tasks_min, reassigned_tasks_min. Checks that are always applied: order trace matches recorded inputs, order funnel accounting, rebuilt order-ledger conservation, zero recorded conflicts, minimum separation >= 2*radius, battery bounds when resources are enabled, settlement identities when enabled, and engine-ledger equality for the continuous engine.",
+  "scenarios": [
+    {
+      "id": "continuous_normal_baseline",
+      "name": "Continuous normal baseline",
+      "description": "Baseline continuous-city operations on the demo scene with default scheduling, manual pricing and no opt-in constraint layers. Regression anchor for the current continuous engine.",
+      "family": "normal_baseline",
+      "status": "implemented",
+      "quick": true,
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 101,
+      "ticks": 80,
+      "fleet": {"count": 3},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 12,
+        "max_wait": 70,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 9,
+        "schedule": [[0, 3], [8, 2], [18, 2], [30, 2]],
+        "endpoint_pool_size": 16,
+        "hub_every": 4,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2]},
+        "reward": {"mode": "distance_formula", "base": 6.0, "per_meter": 0.25, "weight_fee_per_kg": 1.5, "priority_surcharge": 0.15},
+        "weight_kg": {"mode": "cycle", "values": [0.0, 1.5, 3.0, 4.6]},
+        "deadline_ticks": {"mode": "cycle", "values": [50, 45, 60, 55]},
+        "late_penalty": {"mode": "fixed", "value": 3.0}
+      },
+      "expect": {"completed_tasks_min": 5},
+      "notes": [
+        "Manual pricing: the runner supplies the distance-formula reward; the engine does not reprice it.",
+        "No opt-in layer is enabled, so resource/emergency/obstacle/settlement fields are null or zero by design."
+      ],
+      "tags": ["baseline", "regression", "quick"]
+    },
+    {
+      "id": "continuous_peak_surge",
+      "name": "Continuous peak surge",
+      "description": "High-load continuous scenario with repeated order bursts, a bounded admission queue, heterogeneous priorities and tight deadline/late-penalty economics. Exercises queueing, admission hysteresis and service under contention without claiming a specific service-level target.",
+      "family": "peak_surge",
+      "status": "implemented",
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 202,
+      "ticks": 100,
+      "fleet": {"count": 5},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 32,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 10,
+        "resume_at": 5,
+        "max_wait": 45,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 24,
+        "schedule": [[0, 6], [12, 4], [24, 4], [36, 3], [48, 4], [60, 3]],
+        "endpoint_pool_size": 18,
+        "hub_every": 3,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2, 2, 1]},
+        "reward": {"mode": "distance_formula", "base": 5.0, "per_meter": 0.3, "weight_fee_per_kg": 2.0, "priority_surcharge": 0.2},
+        "weight_kg": {"mode": "cycle", "values": [0.5, 2.0, 3.5, 4.8, 1.0]},
+        "deadline_ticks": {"mode": "random_int", "min": 25, "max": 50},
+        "late_penalty": {"mode": "fraction_of_reward", "min_fraction": 0.3, "max_fraction": 0.6, "decimals": 2}
+      },
+      "expect": {"completed_tasks_min": 8, "penalized_or_expired_min": 1},
+      "notes": [
+        "queue_limit=10 with resume_at=5 keeps the admission queue bounded; max_wait=45 expires waiting orders.",
+        "Late penalties are fraction-of-reward random draws, so economic outcomes depend on both routing delay and deadline draws."
+      ],
+      "tags": ["load", "admission", "economics"]
+    },
+    {
+      "id": "continuous_heterogeneous_fleet",
+      "name": "Continuous resource + heterogeneous fleet",
+      "description": "Basic payload/battery resource layer with four per-drone profiles (two light and two heavy drones). Heavy orders are infeasible for light drones and must be matched only to capable aircraft; profile batteries and recharge rates differ.",
+      "family": "heterogeneous_fleet",
+      "status": "implemented",
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 303,
+      "ticks": 90,
+      "fleet": {"count": 4},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0,
+        "resource_model": "basic",
+        "resource_payload_capacity_kg": 2.0,
+        "resource_battery_capacity_wh": 120.0,
+        "resource_energy_per_meter_wh": 1.0,
+        "resource_payload_energy_factor": 0.12,
+        "resource_battery_reserve_fraction": 0.15,
+        "resource_idle_recharge_wh_per_tick": 3.0,
+        "drone_profiles": [
+          {"label": "light-a", "payload_capacity_kg": 2.0, "battery_capacity_wh": 120.0, "energy_per_meter_wh": 1.0, "payload_energy_factor": 0.12, "battery_reserve_fraction": 0.15, "idle_recharge_wh_per_tick": 3.0},
+          {"label": "light-b", "payload_capacity_kg": 2.2, "battery_capacity_wh": 140.0, "energy_per_meter_wh": 1.0, "payload_energy_factor": 0.12, "battery_reserve_fraction": 0.15, "idle_recharge_wh_per_tick": 3.0},
+          {"label": "heavy-a", "payload_capacity_kg": 6.0, "battery_capacity_wh": 260.0, "energy_per_meter_wh": 1.1, "payload_energy_factor": 0.08, "battery_reserve_fraction": 0.12, "idle_recharge_wh_per_tick": 4.0},
+          {"label": "heavy-b", "payload_capacity_kg": 6.5, "battery_capacity_wh": 300.0, "energy_per_meter_wh": 1.1, "payload_energy_factor": 0.08, "battery_reserve_fraction": 0.12, "idle_recharge_wh_per_tick": 4.0}
+        ]
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 12,
+        "max_wait": 70,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 12,
+        "schedule": [[0, 4], [14, 3], [30, 3], [46, 2]],
+        "endpoint_pool_size": 16,
+        "hub_every": 3,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2, 1, 0, 2]},
+        "reward": {"mode": "distance_formula", "base": 6.0, "per_meter": 0.3, "weight_fee_per_kg": 2.5, "priority_surcharge": 0.1},
+        "weight_kg": {"mode": "cycle", "values": [0.5, 1.5, 2.5, 4.0, 5.5, 1.0]},
+        "deadline_ticks": {"mode": "cycle", "values": [55, 60, 50]},
+        "late_penalty": {"mode": "fraction_of_reward", "min_fraction": 0.25, "max_fraction": 0.5, "decimals": 2}
+      },
+      "expect": {"completed_tasks_min": 5, "resource_infeasible_pairs_min": 1},
+      "notes": [
+        "Every profile carries all six resource settings, so no profile value silently falls back to the engine-level defaults.",
+        "Speed, tick length, planning horizon and separation remain fleet-wide; only the six resource settings are per drone."
+      ],
+      "tags": ["resource", "heterogeneous", "profiles"]
+    },
+    {
+      "id": "continuous_facility_charging",
+      "name": "Continuous facility pads + charging",
+      "description": "Basic facility layer with three home pads (one per drone), basic resources and a restricted battery so that idle drones return home, dock and recharge. Exercises pad reservation/occupancy and charge events.",
+      "family": "facility_charging",
+      "status": "implemented",
+      "quick": true,
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 404,
+      "ticks": 110,
+      "fleet": {"count": 3},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0,
+        "facility_model": "basic",
+        "pad_capacity": 1,
+        "resource_model": "basic",
+        "resource_payload_capacity_kg": 5.0,
+        "resource_battery_capacity_wh": 160.0,
+        "resource_energy_per_meter_wh": 1.0,
+        "resource_payload_energy_factor": 0.1,
+        "resource_battery_reserve_fraction": 0.1,
+        "resource_idle_recharge_wh_per_tick": 8.0
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 10,
+        "max_wait": 80,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 10,
+        "schedule": [[0, 3], [15, 3], [32, 2], [50, 2]],
+        "endpoint_pool_size": 12,
+        "hub_every": 4,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 1, 2]},
+        "reward": {"mode": "distance_formula", "base": 6.0, "per_meter": 0.3, "weight_fee_per_kg": 2.0, "priority_surcharge": 0.1},
+        "weight_kg": {"mode": "cycle", "values": [0.5, 1.5, 3.0, 4.5]},
+        "deadline_ticks": {"mode": "cycle", "values": [60, 70]},
+        "late_penalty": {"mode": "fixed", "value": 2.0}
+      },
+      "expect": {"completed_tasks_min": 3, "facility_charge_events_min": 1},
+      "notes": [
+        "The three scene pads give each of the three drones a distinct home pad; starts=None selects pad positions first.",
+        "Pad capacity=1 is the default slot count. Continuous separation still allows only one drone at a pad point at a time."
+      ],
+      "tags": ["facility", "charging", "resource", "quick"]
+    },
+    {
+      "id": "continuous_low_battery_emergency",
+      "name": "Continuous low-battery emergency return/alternate landing",
+      "description": "Emergency model 'basic' with its prerequisites (basic resource and basic facility layers) and a tight battery. Long pad-to-pad missions are estimated feasible at dispatch but may need an emergency return/re-plan or an alternate landing as the real detour is flown.",
+      "family": "low_battery_emergency",
+      "status": "implemented",
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 505,
+      "ticks": 100,
+      "fleet": {"count": 3},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0,
+        "facility_model": "basic",
+        "pad_capacity": 1,
+        "resource_model": "basic",
+        "resource_payload_capacity_kg": 5.0,
+        "resource_battery_capacity_wh": 68.0,
+        "resource_energy_per_meter_wh": 1.0,
+        "resource_payload_energy_factor": 0.1,
+        "resource_battery_reserve_fraction": 0.1,
+        "resource_idle_recharge_wh_per_tick": 4.0,
+        "emergency_model": "basic"
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 12,
+        "max_wait": 80,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 8,
+        "schedule": [[0, 2], [10, 2], [24, 2], [42, 2]],
+        "endpoint_pool_size": 7,
+        "hub_every": 2,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2]},
+        "reward": {"mode": "distance_formula", "base": 6.0, "per_meter": 0.3, "weight_fee_per_kg": 2.0, "priority_surcharge": 0.1},
+        "weight_kg": {"mode": "cycle", "values": [0.5, 1.5, 2.5]},
+        "deadline_ticks": {"mode": "fixed", "value": 70},
+        "late_penalty": {"mode": "fixed", "value": 2.0}
+      },
+      "expect": {"emergency_events_min": 1},
+      "notes": [
+        "Emergency dispatch feasibility includes an up-front return-leg estimate but not actual detours; the deterministic monitor decides when to return, land at an alternate pad, requeue a pre-pickup order or hold.",
+        "Low-battery holds are terminal in this P0 subset; a scenario can therefore end with some orders waiting even though no safety rule was bypassed.",
+        "This exercises only the implemented emergency layer. Weather, autonomous faults and airspace triggers are not modelled."
+      ],
+      "tags": ["emergency", "low_battery", "resource", "facility"]
+    },
+    {
+      "id": "continuous_dynamic_obstacles",
+      "name": "Continuous dynamic obstacles (immediate + scheduled)",
+      "description": "World-coordinate AABB obstacles injected mid-run: one immediate corridor block added at tick 16 and removed at tick 40, and one future-scheduled north-lane block at tick 56 queued at tick 0. Orders continue throughout so routing, re-planning and wait behaviour are exercised.",
+      "family": "dynamic_obstacles",
+      "status": "implemented",
+      "quick": true,
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 606,
+      "ticks": 90,
+      "fleet": {"count": 3},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 12,
+        "max_wait": 70,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 12,
+        "schedule": [[0, 3], [14, 3], [32, 3], [54, 3]],
+        "endpoint_pool_size": 14,
+        "hub_every": 4,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2]},
+        "reward": {"mode": "distance_formula", "base": 6.0, "per_meter": 0.3, "weight_fee_per_kg": 2.0, "priority_surcharge": 0.1},
+        "weight_kg": {"mode": "cycle", "values": [0.0, 1.5, 3.0, 4.5]},
+        "deadline_ticks": {"mode": "cycle", "values": [45, 55, 60]},
+        "late_penalty": {"mode": "fixed", "value": 3.0}
+      },
+      "injections": {
+        "obstacles": [
+          {
+            "at_tick": 16,
+            "add": [{"id": "corridor-block", "min": [8.5, 5.0, 0.0], "max": [11.5, 7.0, 16.0]}],
+            "remove": []
+          },
+          {"at_tick": 40, "add": [], "remove": ["corridor-block"]}
+        ],
+        "obstacle_schedule": [
+          {
+            "queue_tick": 0,
+            "effective_tick": 56,
+            "add": [{"id": "north-lane-block", "min": [5.3, 9.0, 0.0], "max": [7.0, 11.5, 16.0]}],
+            "remove": []
+          }
+        ]
+      },
+      "expect": {"completed_tasks_min": 3, "obstacle_events_min": 2},
+      "notes": [
+        "Endpoint candidates inside any declared obstacle AABB (including the future scheduled one) are excluded before sampling, so orders are never created at a point that a declared obstacle will occupy.",
+        "The engine has no time-indexed continuous roadmap: scheduled obstacles activate at their effective tick and routing reacts from then on."
+      ],
+      "tags": ["obstacle", "safety", "quick"]
+    },
+    {
+      "id": "continuous_settlement_cost",
+      "name": "Continuous settlement and cost accounting",
+      "description": "Basic settlement layer with explicit non-default rates, ride-hailing automatic order pricing and the basic resource layer. Exercises per-order cost records, platform commission, owner net, platform profit and overall profit identities.",
+      "family": "settlement_cost",
+      "status": "implemented",
+      "quick": true,
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 707,
+      "ticks": 85,
+      "fleet": {"count": 3},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0,
+        "resource_model": "basic",
+        "pricing_model": "ride_hailing",
+        "settlement_model": "basic",
+        "settlement_energy_per_meter": 0.01,
+        "settlement_battery_depreciation_per_meter": 0.005,
+        "settlement_charging_fee_per_order": 0.5,
+        "settlement_maintenance_fee_per_order": 0.4,
+        "settlement_pad_fee_per_order": 0.25,
+        "settlement_insurance_fee_per_order": 0.15,
+        "settlement_labor_fee_per_order": 0.6,
+        "settlement_commission_rate": 0.2
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 12,
+        "max_wait": 70,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 8,
+        "schedule": [[0, 3], [12, 3], [28, 2]],
+        "endpoint_pool_size": 12,
+        "hub_every": 4,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2]},
+        "reward": {"mode": "fixed", "value": 0.0},
+        "weight_kg": {"mode": "cycle", "values": [0.5, 1.5, 3.0, 4.5]},
+        "deadline_ticks": {"mode": "cycle", "values": [45, 55, 60]},
+        "late_penalty": {"mode": "fixed", "value": 2.5}
+      },
+      "expect": {"completed_tasks_min": 3, "settlement_records_min": 1},
+      "notes": [
+        "ride_hailing overwrites the supplied reward with its formula, so the recorded trace reward differs from the generated one; the trace check treats this as expected repricing.",
+        "Settlement is a simplified per-order accounting model in simulation currency, not a real financial statement.",
+        "net_profit keeps the legacy revenue-minus-penalties definition; use overall_profit/owner_net/platform_profit for the settlement-aware view."
+      ],
+      "tags": ["settlement", "pricing", "economics", "quick"]
+    },
+    {
+      "id": "continuous_lifecycle_maintenance",
+      "name": "Continuous lifecycle maintenance window",
+      "description": "Basic facility/resource layers with two manual maintenance commands submitted while all drones are idle at tick 0 (24 and 8 ticks). Exercises operational-status exclusion from dispatch, automatic maintenance expiry and resumption, and facility/charge coordination.",
+      "family": "lifecycle_maintenance",
+      "status": "implemented",
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 808,
+      "ticks": 100,
+      "fleet": {"count": 3},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "planner_sample_count": 192,
+        "planner_seed": 0,
+        "facility_model": "basic",
+        "pad_capacity": 1,
+        "resource_model": "basic",
+        "resource_battery_capacity_wh": 160.0,
+        "resource_energy_per_meter_wh": 1.0,
+        "resource_idle_recharge_wh_per_tick": 5.0
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 12,
+        "max_wait": 80,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 8,
+        "schedule": [[0, 2], [16, 2], [34, 2], [56, 2]],
+        "endpoint_pool_size": 12,
+        "hub_every": 4,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2]},
+        "reward": {"mode": "distance_formula", "base": 6.0, "per_meter": 0.3, "weight_fee_per_kg": 2.0, "priority_surcharge": 0.1},
+        "weight_kg": {"mode": "cycle", "values": [0.5, 1.5, 3.0, 4.5]},
+        "deadline_ticks": {"mode": "cycle", "values": [60, 70]},
+        "late_penalty": {"mode": "fixed", "value": 2.0}
+      },
+      "injections": {
+        "drone_status": [
+          {"at_tick": 0, "drone_id": 0, "status": "maintenance", "duration_ticks": 24, "reason": "scheduled inspection"},
+          {"at_tick": 0, "drone_id": 2, "status": "maintenance", "duration_ticks": 8, "reason": "short inspection"}
+        ]
+      },
+      "expect": {"completed_tasks_min": 4, "lifecycle_changes_min": 4},
+      "notes": [
+        "These are manual lifecycle commands, not automatic or probabilistic fault injection.",
+        "Maintenance is queued while every drone is idle at tick 0, so both commands are accepted deterministically; expiry is automatic at the end of the configured duration.",
+        "Maintenance itself carries no cost in this P0 subset."
+      ],
+      "tags": ["lifecycle", "maintenance", "facility", "resource"]
+    },
+    {
+      "id": "legacy_voxel_baseline",
+      "name": "Legacy voxel baseline compatibility",
+      "description": "Compatibility regression for the legacy UrbanSimulationEngine configured with its documented voxel defaults (2 m voxels, space-time A* fleet planner, hysteresis admission, linear trajectory, voxel collision, no resource/pricing opt-ins). Confirms legacy scenarios still run headlessly and are reported separately from the continuous engine.",
+      "family": "legacy_voxel_baseline",
+      "status": "implemented",
+      "engine": "voxel",
+      "scene": "urban_demo.json",
+      "seed": 909,
+      "ticks": 80,
+      "fleet": {"count": 3},
+      "engine_options": {
+        "voxel_size_m": 2.0,
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 24,
+        "max_expansions": 4000,
+        "fleet_planner": "space_time_astar",
+        "admission_policy": "hysteresis",
+        "trajectory": "linear",
+        "dynamics": "none",
+        "collision_model": "voxel",
+        "resource_model": "none",
+        "pricing_model": "manual"
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 12,
+        "max_wait": 70,
+        "solver": "python",
+        "reuse_routes": true,
+        "yield_idle": true
+      },
+      "orders": {
+        "count": 8,
+        "schedule": [[0, 2], [12, 2], [26, 2], [42, 2]],
+        "endpoint_pool_size": 14,
+        "hub_every": 4,
+        "prefer_scene_pads": false,
+        "priority": {"mode": "cycle", "values": [0, 1, 2]},
+        "reward": {"mode": "distance_formula", "base": 6.0, "per_meter": 0.25, "weight_fee_per_kg": 1.5, "priority_surcharge": 0.15},
+        "weight_kg": {"mode": "cycle", "values": [0.0, 1.5, 3.0]},
+        "deadline_ticks": {"mode": "cycle", "values": [55, 60]},
+        "late_penalty": {"mode": "fixed", "value": 2.0}
+      },
+      "expect": {"completed_tasks_min": 3},
+      "notes": [
+        "Engine options above equal the legacy defaults except voxel_size_m/max_altitude_m/pending_limit/max_expansions chosen for this bounded scene.",
+        "The legacy engine has no config_fingerprint and no opt-in facility/emergency/settlement layers; those report fields are null and the runner still hashes the resolved configuration.",
+        "Endpoint pools come from the largest 6-connected component of free voxels; rewards use Manhattan voxel distance times voxel_size_m."
+      ],
+      "tags": ["legacy", "voxel", "compatibility"]
+    },
+    {
+      "id": "continuous_scale_stress",
+      "name": "Continuous scale stress",
+      "description": "Bounded scale/stress profile: six drones, 26 orders in six bursts, 100 ticks, a larger endpoint pool and tight randomized deadlines. Intended as a modest performance boundary probe, not a benchmark guarantee.",
+      "family": "scale_stress",
+      "status": "implemented",
+      "engine": "continuous",
+      "scene": "urban_demo.json",
+      "seed": 1010,
+      "ticks": 100,
+      "fleet": {"count": 6},
+      "engine_options": {
+        "max_altitude_m": 16.0,
+        "radius_m": 0.15,
+        "tick_seconds": 1.0,
+        "max_speed_m_s": 2.0,
+        "commitment_ticks": 24,
+        "cooldown_ticks": 5,
+        "pending_limit": 40,
+        "max_expansions": 4000,
+        "planner_sample_count": 160,
+        "planner_seed": 0
+      },
+      "config": {
+        "planning_horizon": 48,
+        "queue_limit": 16,
+        "max_wait": 50,
+        "solver": "python"
+      },
+      "orders": {
+        "count": 26,
+        "schedule": [[0, 6], [10, 4], [22, 4], [34, 4], [46, 4], [58, 4]],
+        "endpoint_pool_size": 18,
+        "hub_every": 4,
+        "prefer_scene_pads": true,
+        "priority": {"mode": "cycle", "values": [0, 1, 2, 2, 1]},
+        "reward": {"mode": "distance_formula", "base": 5.0, "per_meter": 0.3, "weight_fee_per_kg": 2.0, "priority_surcharge": 0.2},
+        "weight_kg": {"mode": "cycle", "values": [0.5, 2.0, 3.5, 4.8, 1.0]},
+        "deadline_ticks": {"mode": "random_int", "min": 30, "max": 55},
+        "late_penalty": {"mode": "fraction_of_reward", "min_fraction": 0.3, "max_fraction": 0.6, "decimals": 2}
+      },
+      "expect": {"completed_tasks_min": 8},
+      "notes": [
+        "This is a roughly 6-drone / 26-order stress profile on the small demo scene, deliberately far below any claim of city-scale performance.",
+        "Wall-clock timings are machine-local; use them only for same-machine comparisons."
+      ],
+      "tags": ["scale", "stress"]
+    },
+    {
+      "id": "planned_bad_weather",
+      "name": "Bad weather (planned)",
+      "family": "bad_weather",
+      "description": "Planned environment-robustness family: wind, rain and visibility fields over space/time and their effect on speed, energy, availability and routing.",
+      "status": "planned",
+      "reason": "Not implemented: the engines have no weather field or weather option (wind/rain/visibility, speed/energy/availability coupling, weather-aware routing). A runnable scenario would fabricate unsupported behaviour."
+    },
+    {
+      "id": "planned_drone_fault",
+      "name": "Autonomous drone fault (planned)",
+      "family": "drone_fault",
+      "description": "Planned safety family: probabilistic or scheduled power/battery/sensor/GNSS/communication faults, detection and automatic response/re-dispatch.",
+      "status": "planned",
+      "reason": "Only manual lifecycle commands (maintenance/faulted/grounded/available) exist, covered by continuous_lifecycle_maintenance. There is no autonomous/probabilistic fault injection, fault taxonomy, detection or fault-triggered re-dispatch/emergency diversion model."
+    },
+    {
+      "id": "planned_pad_outage",
+      "name": "Pad/charger outage (planned)",
+      "family": "pad_outage",
+      "description": "Planned facility-failure family: runtime closure of a pad or charger, capacity loss and resulting queues/diverted landings.",
+      "status": "planned",
+      "reason": "Not implemented: facility pads expose only static available/charging flags and capacity at construction. There is no runtime outage/closure, dynamic capacity or charger-failure API and no pad queue model."
+    },
+    {
+      "id": "planned_no_fly_zone",
+      "name": "No-fly zone activation (planned)",
+      "family": "no_fly_zone",
+      "description": "Planned airspace-compliance family: temporary no-fly/limited zones that activate/deactivate and force compliance, approval or re-routing.",
+      "status": "planned",
+      "reason": "Not implemented: there is no airspace-zone, temporary-restriction, approval or compliance model. The only geometry constraints are static scene buildings plus dynamic AABB/voxel obstacles."
+    },
+    {
+      "id": "planned_comm_loss",
+      "name": "Communication loss (planned)",
+      "family": "comm_loss",
+      "description": "Planned communication family: link latency/loss by area/time, disconnected operation and safe degradation.",
+      "status": "planned",
+      "reason": "Not implemented: no communication network, latency, loss or disconnected-operation/safety-fallback model exists."
+    },
+    {
+      "id": "planned_multi_operator",
+      "name": "Multi-operator market (planned)",
+      "family": "multi_operator",
+      "description": "Planned market family: several operators with attributed fleets, reputation/competition and multi-party settlement or revenue splitting.",
+      "status": "planned",
+      "reason": "Not implemented: the fleet is single-operator. There is no operator_id attribution, per-operator availability/reputation or multi-party settlement/split; the optional settlement layer only separates platform commission and owner net for the one fleet."
+    }
+  ]
+}

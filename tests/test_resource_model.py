@@ -43,7 +43,9 @@ class WeightValidationTests(unittest.TestCase):
     def test_task_and_order_defaults(self):
         task = Task(1, 0, (0, 0, 0), (1, 0, 0))
         self.assertEqual(task.weight_kg, 0.0)
-        self.assertEqual(list(Task.__dataclass_fields__)[-1], "weight_kg")
+        self.assertIn("weight_kg", Task.__dataclass_fields__)
+        self.assertEqual(task.pickup_distance_m, 0.0)
+        self.assertEqual(task.delivery_distance_m, 0.0)
         engine = make_engine(resource_model="none")
         task_id = engine.add_order((0, 0, 0), (1, 0, 0))
         engine.step(return_snapshot=False)

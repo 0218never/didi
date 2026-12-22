@@ -558,7 +558,7 @@ class QuoteServiceTests(unittest.TestCase):
 
 
 class PricingCliTests(unittest.TestCase):
-    def test_cli_passes_pricing_flags_to_create_server(self):
+    def run_main(self, argv):
         import sys
         from unittest.mock import patch
         import run_session_server
@@ -578,23 +578,68 @@ class PricingCliTests(unittest.TestCase):
             captured.update(kwargs)
             return FakeServer()
 
-        argv = [
+        with patch.object(run_session_server, "create_server",
+                          side_effect=fake_create_server), \
+                patch.object(sys, "argv", argv):
+            run_session_server.main()
+        return captured
+
+    def test_cli_passes_pricing_flags_to_create_server(self):
+        captured = self.run_main([
             "run_session_server.py", "--scene", "",
             "--pricing-model", "ride_hailing",
             "--pricing-base-fare", "3",
             "--pricing-per-meter", "0.5",
             "--pricing-weight-fee-per-kg", "1.5",
             "--pricing-priority-surcharge", "0.4",
-        ]
-        with patch.object(run_session_server, "create_server",
-                          side_effect=fake_create_server), \
-                patch.object(sys, "argv", argv):
-            run_session_server.main()
+        ])
         self.assertEqual(captured["pricing_model"], "ride_hailing")
         self.assertEqual(captured["pricing_base_fare"], 3.0)
         self.assertEqual(captured["pricing_per_meter"], 0.5)
         self.assertEqual(captured["pricing_weight_fee_per_kg"], 1.5)
         self.assertEqual(captured["pricing_priority_surcharge"], 0.4)
+
+    def test_cli_3d_defaults_to_continuous_map_mode(self):
+        captured = self.run_main(["run_session_server.py", "--scene", ""])
+        self.assertEqual(captured["mode"], "3d")
+        self.assertEqual(captured["map_mode"], "continuous")
+        # Voxel-only defaults are omitted so the continuous service accepts them.
+        self.assertNotIn("voxel_size_m", captured)
+
+        captured = self.run_main([
+            "run_session_server.py", "--scene", "",
+            "--map-mode", "continuous", "--voxel-size", "5",
+        ])
+        self.assertEqual(captured["map_mode"], "continuous")
+        self.assertNotIn("voxel_size_m", captured)
+
+    def test_cli_explicit_voxel_map_mode_keeps_legacy_2d_default(self):
+        captured = self.run_main([
+            "run_session_server.py", "--scene", "",
+            "--map-mode", "voxel", "--voxel-size", "5",
+        ])
+        self.assertEqual(captured["map_mode"], "voxel")
+        self.assertEqual(captured["voxel_size_m"], 5.0)
+
+        captured = self.run_main([
+            "run_session_server.py", "--scene", "", "--mode", "2d",
+        ])
+        self.assertEqual(captured["mode"], "2d")
+        self.assertEqual(captured["map_mode"], "voxel")
+
+    def test_cli_2d_rejects_explicit_continuous_map_mode(self):
+        import io
+        from contextlib import redirect_stderr
+
+        with redirect_stderr(io.StringIO()) as stderr:
+            with self.assertRaises(SystemExit) as error:
+                self.run_main([
+                    "run_session_server.py", "--scene", "", "--mode", "2d",
+                    "--map-mode", "continuous",
+                ])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("--map-mode continuous requires --mode 3d",
+                      stderr.getvalue())
 
 
 if __name__ == "__main__":

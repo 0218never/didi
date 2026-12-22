@@ -1,0 +1,774 @@
+{
+  "started": "2026-12-16T05:53:05.252Z",
+  "checks": [
+    {
+      "name": "continuous service state and world positions loaded",
+      "passed": true,
+      "detail": {
+        "mode": "3d",
+        "map_mode": "continuous",
+        "planner": {
+          "coordinate_space": "world_m",
+          "max_altitude_m": 20,
+          "radius_m": 0.15
+        },
+        "drones": [
+          {
+            "drone_id": 0,
+            "position": [
+              0.5,
+              0.5,
+              2
+            ],
+            "world_position": [
+              0.5,
+              0.5,
+              2
+            ]
+          },
+          {
+            "drone_id": 1,
+            "position": [
+              19.5,
+              0.5,
+              2
+            ],
+            "world_position": [
+              19.5,
+              0.5,
+              2
+            ]
+          },
+          {
+            "drone_id": 2,
+            "position": [
+              10,
+              13.5,
+              2
+            ],
+            "world_position": [
+              10,
+              13.5,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "continuous UI label and world coordinate inputs",
+      "passed": true,
+      "detail": {
+        "scene": "连续地图 · 世界坐标（米）· 20 × 14 m · 高度上限 20 m",
+        "orderLabel": "连续世界坐标 x / y / z（米）",
+        "steps": [
+          "any",
+          "any",
+          "any",
+          "any",
+          "any",
+          "any"
+        ],
+        "maxes": [
+          "20",
+          "14",
+          "20",
+          "20",
+          "14",
+          "20"
+        ],
+        "obstacleDisabled": [
+          true,
+          true,
+          true
+        ],
+        "obstacleInputsDisabled": [
+          true,
+          true,
+          true
+        ],
+        "hintHidden": false,
+        "mapMode": "continuous"
+      }
+    },
+    {
+      "name": "obstacle controls disabled with continuous hint",
+      "passed": true,
+      "detail": {
+        "scene": "连续地图 · 世界坐标（米）· 20 × 14 m · 高度上限 20 m",
+        "orderLabel": "连续世界坐标 x / y / z（米）",
+        "steps": [
+          "any",
+          "any",
+          "any",
+          "any",
+          "any",
+          "any"
+        ],
+        "maxes": [
+          "20",
+          "14",
+          "20",
+          "20",
+          "14",
+          "20"
+        ],
+        "obstacleDisabled": [
+          true,
+          true,
+          true
+        ],
+        "obstacleInputsDisabled": [
+          true,
+          true,
+          true
+        ],
+        "hintHidden": false,
+        "mapMode": "continuous"
+      }
+    },
+    {
+      "name": "rendered drones match continuous world positions",
+      "passed": true,
+      "detail": {
+        "rendered": [
+          {
+            "drone_id": 0,
+            "position": [
+              0.5,
+              0.5,
+              2
+            ]
+          },
+          {
+            "drone_id": 1,
+            "position": [
+              19.5,
+              0.5,
+              2
+            ]
+          },
+          {
+            "drone_id": 2,
+            "position": [
+              10,
+              13.5,
+              2
+            ]
+          }
+        ],
+        "drones": [
+          {
+            "drone_id": 0,
+            "world_position": [
+              0.5,
+              0.5,
+              2
+            ]
+          },
+          {
+            "drone_id": 1,
+            "world_position": [
+              19.5,
+              0.5,
+              2
+            ]
+          },
+          {
+            "drone_id": 2,
+            "world_position": [
+              10,
+              13.5,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "continuous session runs with catmull_rom trajectory in world coordinates",
+      "passed": true,
+      "detail": {
+        "trajectory": "catmull_rom",
+        "dynamics": "none"
+      }
+    },
+    {
+      "name": "free nearby continuous destination discovered",
+      "passed": true,
+      "detail": {
+        "origin": [
+          0.5,
+          0.5,
+          2
+        ],
+        "destination": [
+          1.75,
+          0.5,
+          2
+        ]
+      }
+    },
+    {
+      "name": "selected order submits continuous world coordinates",
+      "passed": true,
+      "detail": {
+        "payload": {
+          "origin": [
+            0.5,
+            0.5,
+            2
+          ],
+          "destination": [
+            1.75,
+            0.5,
+            2
+          ],
+          "priority": 0,
+          "reward": 3,
+          "late_penalty": 0,
+          "weight_kg": 0
+        },
+        "origin": [
+          0.5,
+          0.5,
+          2
+        ],
+        "destination": [
+          1.75,
+          0.5,
+          2
+        ]
+      }
+    },
+    {
+      "name": "selected continuous order accepted",
+      "passed": true,
+      "detail": {
+        "task_id": 0,
+        "tick": 0,
+        "tick_received": 0,
+        "effective_tick": 0,
+        "status": "queued",
+        "weight_kg": 0
+      }
+    },
+    {
+      "name": "continuous order progresses few steps and completes",
+      "passed": true,
+      "detail": {
+        "taskId": 0,
+        "tick": 1,
+        "status": "completed",
+        "order": {
+          "task_id": 0,
+          "arrival_time": 0,
+          "origin": [
+            0.5,
+            0.5,
+            2
+          ],
+          "destination": [
+            1.75,
+            0.5,
+            2
+          ],
+          "assigned_time": 0,
+          "pickup_time": 0,
+          "completion_time": 1,
+          "drone_id": 0,
+          "pickup_path_length": 0,
+          "delivery_path_length": 1,
+          "pickup_shortest_length": 0,
+          "delivery_shortest_length": 1,
+          "rejected_time": null,
+          "expired_time": null,
+          "cancelled_time": null,
+          "commitment_expiry_tick": 24,
+          "reassignment_count": 0,
+          "reward": 3,
+          "deadline_ticks": null,
+          "late_penalty": 0,
+          "penalty_applied": 0,
+          "penalty_reason": null,
+          "weight_kg": 0,
+          "status": "completed",
+          "priority": 0
+        }
+      }
+    },
+    {
+      "name": "free curved-route destination discovered",
+      "passed": true,
+      "detail": {
+        "curveOrigin": [
+          1.75,
+          0.5,
+          2
+        ],
+        "curveDestination": [
+          5,
+          7,
+          3
+        ]
+      }
+    },
+    {
+      "name": "curved-route order accepted",
+      "passed": true,
+      "detail": {
+        "task_id": 1,
+        "tick": 1,
+        "tick_received": 1,
+        "effective_tick": 1,
+        "status": "queued"
+      }
+    },
+    {
+      "name": "continuous motion_frames include curved catmull_rom world-coordinate curves",
+      "passed": true,
+      "detail": {
+        "curveEntries": 7,
+        "bentEntries": 4,
+        "sample": {
+          "tick": 2,
+          "drone_id": 0,
+          "from": [
+            1.75,
+            0.5,
+            2
+          ],
+          "to": [
+            0.5,
+            0.5,
+            2
+          ],
+          "curve": [
+            [
+              1.75,
+              0.5,
+              2
+            ],
+            [
+              1.7372308162201007,
+              0.4974799952214194,
+              1.9987278176432903
+            ],
+            [
+              1.7009843015159296,
+              0.49063998225098626,
+              1.9952747512465072
+            ],
+            [
+              1.6443520108407768,
+              0.4805599631366638,
+              1.9901860218196687
+            ],
+            [
+              1.570425499147933,
+              0.46831993992641513,
+              1.9840068503727937
+            ],
+            [
+              1.4822963213906872,
+              0.45499991466820333,
+              1.9772824579159
+            ],
+            [
+              1.3830560325223307,
+              0.4416798894099915,
+              1.9705580654590065
+            ],
+            [
+              1.2757961874961528,
+              0.4294398661997427,
+              1.9643788940121314
+            ],
+            [
+              1.1636083412654448,
+              0.4193598470854203,
+              1.959290164585293
+            ],
+            [
+              1.0495840487834955,
+              0.41251983411498716,
+              1.9558370981885098
+            ],
+            [
+              0.9368148650035968,
+              0.4099998293364066,
+              1.9545649158318001
+            ],
+            [
+              0.8283923448790369,
+              0.4128798347976415,
+              1.9560188385251824
+            ],
+            [
+              0.7274080433631076,
+              0.42223985254665525,
+              1.9607440872786754
+            ],
+            [
+              0.6369535154090978,
+              0.43915988463141087,
+              1.9692858831022968
+            ],
+            [
+              0.5601203159702985,
+              0.4647199330998715,
+              1.982189447006066
+            ],
+            [
+              0.5,
+              0.5,
+              2
+            ]
+          ]
+        },
+        "sceneBounds": {
+          "width": 20,
+          "height": 14,
+          "maxAltitude": 20
+        }
+      }
+    },
+    {
+      "name": "continuous page animates drones along bent catmull_rom world-coordinate curves",
+      "passed": true,
+      "detail": {
+        "samples": 54,
+        "curvedSamples": 31,
+        "curvedBentSamples": 14,
+        "curvedInterior": 24,
+        "maxCurveDeviation": 4.440892098500626e-16
+      }
+    },
+    {
+      "name": "random order submits continuous world coordinates",
+      "passed": true,
+      "detail": {
+        "origin": [
+          1.2423415083110956,
+          0.8486658423426903,
+          0
+        ],
+        "destination": [
+          7.102127308308535,
+          13.262213718298634,
+          0
+        ],
+        "priority": 0,
+        "reward": 3,
+        "late_penalty": 0,
+        "weight_kg": 0
+      }
+    },
+    {
+      "name": "random continuous order accepted",
+      "passed": true,
+      "detail": {
+        "task_id": 2,
+        "tick": 9,
+        "tick_received": 9,
+        "effective_tick": 9,
+        "status": "queued",
+        "weight_kg": 0
+      }
+    },
+    {
+      "name": "random continuous order has valid state after steps",
+      "passed": true,
+      "detail": {
+        "taskId": 2,
+        "tick": 12,
+        "status": "to_pickup"
+      }
+    },
+    {
+      "name": "continuous trails, routes and rendered positions use world coordinates",
+      "passed": true,
+      "detail": {
+        "trail": [
+          {
+            "drone_id": 0,
+            "points": [
+              [
+                0.5,
+                0.5,
+                2
+              ],
+              [
+                1.75,
+                0.5,
+                2
+              ],
+              [
+                0.5,
+                0.5,
+                2
+              ],
+              [
+                0.29578101525048117,
+                2.127697281487468,
+                2.8217158083084506
+              ],
+              [
+                0.09156203050096234,
+                3.755394562974936,
+                3.643431616616901
+              ],
+              [
+                1.7277080203339747,
+                4.836929708649957,
+                3.428954411077934
+              ],
+              [
+                3.363854010166987,
+                5.918464854324979,
+                3.2144772055389668
+              ],
+              [
+                5,
+                7,
+                3
+              ],
+              [
+                5,
+                7,
+                3
+              ],
+              [
+                5,
+                7,
+                3
+              ],
+              [
+                3.3638540101669876,
+                5.918464854324979,
+                3.214477205538967
+              ],
+              [
+                1.727708020333975,
+                4.836929708649958,
+                3.4289544110779344
+              ],
+              [
+                0.09156203050096234,
+                3.755394562974936,
+                3.643431616616901
+              ]
+            ]
+          },
+          {
+            "drone_id": 1,
+            "points": [
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ],
+              [
+                19.5,
+                0.5,
+                2
+              ]
+            ]
+          },
+          {
+            "drone_id": 2,
+            "points": [
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ],
+              [
+                10,
+                13.5,
+                2
+              ]
+            ]
+          }
+        ],
+        "rendered": [
+          {
+            "drone_id": 0,
+            "position": [
+              0.09156203050096234,
+              3.755394562974936,
+              3.643431616616901
+            ]
+          },
+          {
+            "drone_id": 1,
+            "position": [
+              19.5,
+              0.5,
+              2
+            ]
+          },
+          {
+            "drone_id": 2,
+            "position": [
+              10,
+              13.5,
+              2
+            ]
+          }
+        ],
+        "lines": 6,
+        "mapMode": "continuous",
+        "label": "连续地图 · 世界坐标（米）· 20 × 14 m · 高度上限 20 m"
+      }
+    },
+    {
+      "name": "continuous service rejects voxel obstacle updates",
+      "passed": true,
+      "detail": 400
+    },
+    {
+      "name": "continuous 2D fallback renders world-coordinate scene",
+      "passed": true,
+      "detail": {
+        "fallbackInfo": {
+          "buildings": 6,
+          "drones": 3,
+          "label": "连续地图 · 世界坐标（米）· 20 × 14 m · 高度上限 20 m"
+        },
+        "fallbackErrors": []
+      }
+    },
+    {
+      "name": "no console errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no page errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no failed module requests",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "serverLog": "",
+  "passed": true,
+  "finished": "2026-12-16T05:53:21.102Z"
+}

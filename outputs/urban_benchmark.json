@@ -83,10 +83,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 0.5638,
-        "median": 2.68675,
-        "p95": 3.1256,
-        "max": 7.2104
+        "min": 0.8778,
+        "median": 3.61985,
+        "p95": 5.082,
+        "max": 10.0677
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -100,7 +100,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": true,
-      "trace_sha256": "ac197b9466af1b13b02f71298bf013dba4e1ced1f31144cc17a92769e126bba1",
+      "trace_sha256": "5ea7fe760aee16591770d7aa2ba65b24c000bee66dbc4fddecee02bad1f6038c",
       "pickup_legs": 21,
       "backlog_at_injection_stop": 10,
       "backlog_final": 1,
@@ -182,10 +182,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 0.4379,
-        "median": 2.68945,
-        "p95": 3.2391,
-        "max": 5.3059
+        "min": 0.5783,
+        "median": 3.6048,
+        "p95": 5.0189,
+        "max": 7.4325
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -199,7 +199,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "2e190424a58be12008b85bce58dbda2c1be018c76ed25ff47612d8d79bc54831",
+      "trace_sha256": "59286f1dbaa8a60e4d165a7e8e3e214ce287becb00da028c72e1b1b89e4e0d8d",
       "pickup_legs": 18,
       "backlog_at_injection_stop": 10,
       "backlog_final": 0,
@@ -281,10 +281,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 0.4313,
-        "median": 2.67055,
-        "p95": 3.4374,
-        "max": 6.7422
+        "min": 0.7302,
+        "median": 3.99355,
+        "p95": 5.5775,
+        "max": 9.3187
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -298,7 +298,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "996c1f22c644584940a5de0f8c7cac86fb4a8538a6315594df2de7c4ffd163c0",
+      "trace_sha256": "c44419c0b238d5defad341826c97aef2046431ef6f7f139e187232a771008936",
       "pickup_legs": 21,
       "backlog_at_injection_stop": 9,
       "backlog_final": 0,
@@ -380,10 +380,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 3.3798,
-        "median": 5.200699999999999,
-        "p95": 44.4048,
-        "max": 46.8511
+        "min": 4.5588,
+        "median": 8.4184,
+        "p95": 65.6979,
+        "max": 72.757
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -397,7 +397,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "419daffd7015071606add6f1ba486f7fee5871ec8616563f057989c72f2feaec",
+      "trace_sha256": "fea54983eeaef389eecb51c4c5b7780271f2dd8913a65334b09386a2148e5973",
       "pickup_legs": 84,
       "backlog_at_injection_stop": 42,
       "backlog_final": 7,
@@ -479,10 +479,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 3.6747,
-        "median": 5.6693999999999996,
-        "p95": 44.4987,
-        "max": 48.8807
+        "min": 4.238,
+        "median": 7.40865,
+        "p95": 58.8653,
+        "max": 64.1443
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -496,7 +496,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "f25a07215426072d5911efa60447599754e469795b0317c0c4e69bd01d43fb97",
+      "trace_sha256": "9795d38a5a329b36b9fb0207fb13faf9998b15115e97ee55e3b89635c93602ec",
       "pickup_legs": 78,
       "backlog_at_injection_stop": 40,
       "backlog_final": 7,
@@ -578,10 +578,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 3.7457,
-        "median": 5.095,
-        "p95": 46.6504,
-        "max": 50.8436
+        "min": 4.1949,
+        "median": 5.9628,
+        "p95": 52.6386,
+        "max": 63.8762
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -595,7 +595,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "fb7e2f079b831d6a7fedc864a2f7b410b9bb9789ca5eb374382cc94e3b476fb6",
+      "trace_sha256": "7e06de895263e380ed331b1a444ea858a57cacdd9097a68ece255f886b174265",
       "pickup_legs": 80,
       "backlog_at_injection_stop": 39,
       "backlog_final": 10,
@@ -677,10 +677,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 9.1586,
-        "median": 13.0055,
-        "p95": 159.6415,
-        "max": 170.8758
+        "min": 10.7038,
+        "median": 15.6781,
+        "p95": 191.7113,
+        "max": 268.6272
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -694,7 +694,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "521eab32d16ed04e39c2670a131d0ce3e0486a46b873a33f17515567c0bb2268",
+      "trace_sha256": "000b8006176562b7e440dc966e6a42be8da71c03c08a1150b7744d5965ca41f3",
       "pickup_legs": 131,
       "backlog_at_injection_stop": 67,
       "backlog_final": 11,
@@ -776,10 +776,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 9.478,
-        "median": 13.056750000000001,
-        "p95": 164.0922,
-        "max": 169.6592
+        "min": 10.1976,
+        "median": 15.7067,
+        "p95": 190.5853,
+        "max": 209.1262
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -793,7 +793,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "188d6de81d7a4d56d4b6a42f913cd0d1ba158aead3b3cb96b0e79ac62eb5f702",
+      "trace_sha256": "5d19447718a149c509da87bcfd72789077430737595a30f0a1f1c88bc3b3d369",
       "pickup_legs": 116,
       "backlog_at_injection_stop": 67,
       "backlog_final": 14,
@@ -875,10 +875,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 9.5219,
-        "median": 12.131250000000001,
-        "p95": 165.5038,
-        "max": 174.8766
+        "min": 10.2339,
+        "median": 14.61275,
+        "p95": 188.0926,
+        "max": 204.1151
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -892,7 +892,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "473a1a68f67100eb1694b7edf9d0916fef63a3f7821c061d64196c95969d1f44",
+      "trace_sha256": "54086d2e989119f116e3329e1631a15830d1b24e07dc9841569b3ced6a65ad16",
       "pickup_legs": 112,
       "backlog_at_injection_stop": 70,
       "backlog_final": 17,
@@ -974,10 +974,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 0.5594,
-        "median": 2.8949,
-        "p95": 6.0559,
-        "max": 24.2887
+        "min": 0.6724,
+        "median": 3.2295499999999997,
+        "p95": 7.987,
+        "max": 27.9185
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -991,7 +991,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": true,
-      "trace_sha256": "3141984757c2253391c5c1b02c97509fedb36e92c9fd75234fd53e4b6d35404c",
+      "trace_sha256": "bbaaa70e2d6ea75b73f03c155c444bb6f32be363e48af83499dc123862af6c5c",
       "pickup_legs": 17,
       "backlog_at_injection_stop": 11,
       "backlog_final": 1,
@@ -1073,10 +1073,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 0.566,
-        "median": 2.8449999999999998,
-        "p95": 5.4491,
-        "max": 18.3285
+        "min": 0.587,
+        "median": 3.2262,
+        "p95": 7.1999,
+        "max": 20.3058
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1090,7 +1090,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "d6333b7556974373b3b478519c82cfd2c3280cad03dc2a1a1adda946c3b21099",
+      "trace_sha256": "4235ed9f2e36285ad47dcc0f40d45e5b406ba67ccaa2a14f8621bce7c0c82c61",
       "pickup_legs": 18,
       "backlog_at_injection_stop": 12,
       "backlog_final": 3,
@@ -1172,10 +1172,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 0.5924,
-        "median": 2.85305,
-        "p95": 7.4293,
-        "max": 21.8228
+        "min": 0.6244,
+        "median": 3.24725,
+        "p95": 8.2124,
+        "max": 32.8296
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1189,7 +1189,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "1c81678cef7283f820aeea379db5e8a8a082512e93cc9de83dfa8f26829c7948",
+      "trace_sha256": "32ad7383c17ddd13e8db495d8f335f8df9dde7feebe3f6136ca2784452b5c643",
       "pickup_legs": 17,
       "backlog_at_injection_stop": 10,
       "backlog_final": 2,
@@ -1271,10 +1271,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 4.3417,
-        "median": 7.6898,
-        "p95": 57.4364,
-        "max": 62.8566
+        "min": 4.8886,
+        "median": 9.5078,
+        "p95": 69.2386,
+        "max": 77.6667
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1288,7 +1288,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "5d735f448d59d0f21ca7d80924b435b46a8396cd9495d6a3fa6474e6ebf7edd3",
+      "trace_sha256": "c2f8f32ffbaa99cfd02b98d55c561949cfe08d45993035799c19859541a71d90",
       "pickup_legs": 62,
       "backlog_at_injection_stop": 40,
       "backlog_final": 11,
@@ -1370,10 +1370,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 4.4344,
-        "median": 7.34485,
-        "p95": 53.2633,
-        "max": 56.4545
+        "min": 5.0812,
+        "median": 8.94425,
+        "p95": 66.2205,
+        "max": 90.1001
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1387,7 +1387,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "de684f43f78194580eaee4552841e3b3b14c463990e48c4c685818c9b069cbcf",
+      "trace_sha256": "8f0fc58ab21efd2dc71e09278bc8ea19acf1a55ad4c9923d38478a8f82079dc6",
       "pickup_legs": 72,
       "backlog_at_injection_stop": 51,
       "backlog_final": 16,
@@ -1469,10 +1469,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 3.9905,
-        "median": 8.296700000000001,
-        "p95": 52.7511,
-        "max": 58.0134
+        "min": 4.8698,
+        "median": 10.4008,
+        "p95": 66.8327,
+        "max": 88.5103
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1486,7 +1486,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "dd093a55612f6328ea8be2ceeba23f64a0067ba3e58804765e791ca31766ea28",
+      "trace_sha256": "9cf64ae609d05b104d16d27b0fce10cb67dee6a36f4753ad3ce2f42cad924249",
       "pickup_legs": 57,
       "backlog_at_injection_stop": 44,
       "backlog_final": 9,
@@ -1568,10 +1568,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 10.4127,
-        "median": 14.35325,
-        "p95": 179.8975,
-        "max": 189.5572
+        "min": 11.0843,
+        "median": 19.0317,
+        "p95": 228.4665,
+        "max": 239.2403
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1585,7 +1585,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "ff0182a373f5280188c62cfdb4bbc45acff35c27734c06b5f57d9d7ed1088449",
+      "trace_sha256": "a4ba115c7ca7b97c11ba25462fdcf34b256799b37168c1c2bcc2cd9a1c181401",
       "pickup_legs": 88,
       "backlog_at_injection_stop": 66,
       "backlog_final": 14,
@@ -1667,10 +1667,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 9.6442,
-        "median": 14.7393,
-        "p95": 185.9519,
-        "max": 201.4223
+        "min": 13.5542,
+        "median": 20.23585,
+        "p95": 236.9043,
+        "max": 256.5495
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1684,7 +1684,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "eece1b15affceed59b9c84629f3394990f636786d6417b45f0519a9d35624d6b",
+      "trace_sha256": "f341ac09094f15730541f8de257a94cf143b8a3e2926449502975074446da01b",
       "pickup_legs": 95,
       "backlog_at_injection_stop": 63,
       "backlog_final": 15,
@@ -1766,10 +1766,10 @@
         "trajectory_conflicts": 0
       },
       "tick_ms": {
-        "min": 9.8892,
-        "median": 14.96345,
-        "p95": 183.4697,
-        "max": 196.0915
+        "min": 13.8484,
+        "median": 20.535800000000002,
+        "p95": 236.2378,
+        "max": 263.4656
       },
       "timing_scope": "step excluding snapshot serialization, input injection and independent audit",
       "informational_threshold_ms": null,
@@ -1783,7 +1783,7 @@
       "obstacles_added": 5,
       "obstacles_removed": 5,
       "replay_verified": false,
-      "trace_sha256": "74ef0dda426a240aac5f00b2cd1f5cd6c931a1a2368475ba899fa0262428f1eb",
+      "trace_sha256": "1573f8437d7dde57d0e00c95c9297d5d19aaa9ef41a4cbb4dff21ba950c2465f",
       "pickup_legs": 89,
       "backlog_at_injection_stop": 67,
       "backlog_final": 15,

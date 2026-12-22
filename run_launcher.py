@@ -26,7 +26,17 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import parse_qs, urlsplit
 
-from drone_swarm_sim import collision, dynamics, policies, pricing, resources, trajectory
+from drone_swarm_sim import (
+    collision,
+    dynamics,
+    emergency,
+    facilities,
+    policies,
+    pricing,
+    resources,
+    settlement,
+    trajectory,
+)
 from drone_swarm_sim.cityjson import cityjson_to_scene, is_cityjson_data
 from drone_swarm_sim.launcher_modules import launcher_module_specs
 
@@ -56,6 +66,26 @@ DEFAULT_DYNAMICS = "none"
 DEFAULT_COLLISION = "voxel"
 DEFAULT_RESOURCE = "none"
 DEFAULT_PRICING = "manual"
+
+# The graphical launcher defaults 3D sessions to the continuous map engine.
+# ``voxel`` remains available as an explicit legacy compatibility option; 2D
+# sessions always use the legacy grid engine.
+DEFAULT_MAP_MODE = "continuous"
+LEGACY_MAP_MODE = "voxel"
+
+# Continuous engine defaults and CLI flags (kept in sync with
+# run_session_server.py).  These options are only sent to the server when a
+# continuous session is selected and the value differs from the server default.
+DEFAULT_TICK_SECONDS = 1.0
+DEFAULT_MAX_SPEED_M_S = 2.0
+DEFAULT_PLANNER_SAMPLE_COUNT = 384
+DEFAULT_PLANNER_SEED = 0
+DEFAULT_DYNAMICS_MAX_SPEED_M_S = 2.0
+DEFAULT_DYNAMICS_MAX_ACCELERATION_M_S2 = 4.0
+DEFAULT_FACILITY_MODEL = "none"
+DEFAULT_EMERGENCY_MODEL = "none"
+DEFAULT_SETTLEMENT_MODEL = "none"
+DEFAULT_PAD_CAPACITY = facilities.DEFAULT_PAD_CAPACITY
 
 # (option key, server flag, label, default, minimum, maximum) for the built-in
 # resource model settings.  Defaults come from the resource module so the
@@ -89,6 +119,60 @@ PRICING_NUMERIC_FIELDS: tuple[tuple[str, str, str, float, float, float], ...] = 
     ("pricing_priority_surcharge", "--pricing-priority-surcharge",
      "每单位优先级附加比例", pricing.DEFAULT_PRIORITY_SURCHARGE, 0.0, float("inf")),
 )
+
+# (option key, server flag, label, default, minimum, maximum) for the optional
+# continuous-engine settlement/cost model.  Defaults come from the settlement
+# module so the launcher, server, engine and CLI stay in sync.  The rates are
+# only validated and forwarded when a non-default settlement model is chosen.
+SETTLEMENT_NUMERIC_FIELDS: tuple[tuple[str, str, str, float, float, float], ...] = (
+    ("settlement_energy_per_meter", "--settlement-energy-per-meter",
+     "能源成本 (每米)", settlement.DEFAULT_SETTLEMENT_RATES["energy_per_meter"],
+     0.0, float("inf")),
+    ("settlement_battery_depreciation_per_meter",
+     "--settlement-battery-depreciation-per-meter",
+     "电池折旧 (每米)",
+     settlement.DEFAULT_SETTLEMENT_RATES["battery_depreciation_per_meter"],
+     0.0, float("inf")),
+    ("settlement_charging_fee_per_order", "--settlement-charging-fee-per-order",
+     "充电费 (每完成单)",
+     settlement.DEFAULT_SETTLEMENT_RATES["charging_fee_per_order"],
+     0.0, float("inf")),
+    ("settlement_maintenance_fee_per_order",
+     "--settlement-maintenance-fee-per-order",
+     "维护费 (每完成单)",
+     settlement.DEFAULT_SETTLEMENT_RATES["maintenance_fee_per_order"],
+     0.0, float("inf")),
+    ("settlement_pad_fee_per_order", "--settlement-pad-fee-per-order",
+     "起降位费 (每完成单)",
+     settlement.DEFAULT_SETTLEMENT_RATES["pad_fee_per_order"],
+     0.0, float("inf")),
+    ("settlement_insurance_fee_per_order", "--settlement-insurance-fee-per-order",
+     "保险费 (每完成单)",
+     settlement.DEFAULT_SETTLEMENT_RATES["insurance_fee_per_order"],
+     0.0, float("inf")),
+    ("settlement_labor_fee_per_order", "--settlement-labor-fee-per-order",
+     "人工/监控费 (每完成单)",
+     settlement.DEFAULT_SETTLEMENT_RATES["labor_fee_per_order"],
+     0.0, float("inf")),
+    ("settlement_commission_rate", "--settlement-commission-rate",
+     "平台佣金比例 (0–1)",
+     settlement.DEFAULT_SETTLEMENT_RATES["commission_rate"], 0.0, 1.0),
+)
+
+
+def facility_model_names() -> list[str]:
+    """Return facility/charging model names from the live registry."""
+    return facilities.facility_model_names()
+
+
+def emergency_model_names() -> list[str]:
+    """Return emergency model names from the live registry."""
+    return emergency.emergency_model_names()
+
+
+def settlement_model_names() -> list[str]:
+    """Return settlement model names from the live registry."""
+    return list(settlement.SETTLEMENT_MODEL_NAMES)
 
 
 class LaunchError(RuntimeError):
@@ -372,6 +456,123 @@ def _pricing_settings(options: Mapping[str, Any]) -> dict[str, float]:
     return settings
 
 
+def _settlement_settings(options: Mapping[str, Any]) -> dict[str, float]:
+    """Validate the eight settlement/cost rates from *options*."""
+    settings: dict[str, float] = {}
+    for key, _flag, label, default, minimum, maximum in SETTLEMENT_NUMERIC_FIELDS:
+        settings[key] = _float_option(
+            options.get(key), label, default, minimum, maximum
+        )
+    return settings
+
+
+def resolve_drone_profiles_file(value: Any) -> str | None:
+    """Validate an optional per-drone profile JSON file and return its argv value.
+
+    Blank values mean "not provided".  Relative paths are resolved against the
+    project root (the working directory of the session subprocess).  The file
+    must be readable JSON containing a list of profile objects; deeper field
+    validation and the drone-count check remain the session server's job.
+    """
+    raw = "" if value is None else str(value).strip()
+    if not raw:
+        return None
+    path = Path(raw)
+    if not path.is_absolute():
+        path = ROOT / path
+    try:
+        path = path.resolve()
+    except OSError as exc:  # pragma: no cover - unusual filesystem failures
+        raise ValueError(f"无法解析无人机配置文件路径：{raw}") from exc
+    if not path.is_file():
+        raise ValueError(f"无人机配置文件不存在：{raw}")
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise ValueError(f"无法读取无人机配置文件：{raw}") from exc
+    try:
+        data = json.loads(text)
+    except ValueError as exc:
+        raise ValueError(f"无人机配置文件不是有效的 JSON：{raw}") from exc
+    if not isinstance(data, list):
+        raise ValueError("无人机配置文件必须是 JSON 列表，每个元素是一架无人机的 profile 对象")
+    for index, row in enumerate(data):
+        if not isinstance(row, dict):
+            raise ValueError(f"无人机配置文件的第 {index} 项必须是 JSON 对象")
+    return _display_path(path)
+
+
+def _continuous_settings(options: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate the continuous-engine settings from *options*."""
+    tick_seconds = _float_option(
+        options.get("tick_seconds"), "连续时步 (秒)", DEFAULT_TICK_SECONDS,
+        0.001, 1_000_000.0,
+    )
+    max_speed = _float_option(
+        options.get("max_speed_m_s"), "最大速度 (m/s)", DEFAULT_MAX_SPEED_M_S,
+        0.001, 1_000_000.0,
+    )
+    planner_sample_count = _integer_option(
+        options.get("planner_sample_count"), "规划采样数",
+        DEFAULT_PLANNER_SAMPLE_COUNT, 0, 1_000_000,
+    )
+    planner_seed = _integer_option(
+        options.get("planner_seed"), "规划随机种子",
+        DEFAULT_PLANNER_SEED, -(2 ** 31), 2 ** 31 - 1,
+    )
+    dynamics_max_speed = _float_option(
+        options.get("dynamics_max_speed_m_s"), "动力学最大速度 (m/s)",
+        DEFAULT_DYNAMICS_MAX_SPEED_M_S, 0.001, 1_000_000.0,
+    )
+    dynamics_max_acceleration = _float_option(
+        options.get("dynamics_max_acceleration_m_s2"), "动力学最大加速度 (m/s²)",
+        DEFAULT_DYNAMICS_MAX_ACCELERATION_M_S2, 0.001, 1_000_000.0,
+    )
+    raw_horizon = options.get("planning_horizon")
+    if raw_horizon is None or (isinstance(raw_horizon, str) and not raw_horizon.strip()):
+        planning_horizon = None
+    else:
+        planning_horizon = _integer_option(
+            raw_horizon, "规划时域", 1, 1, 1_000_000,
+        )
+    return {
+        "tick_seconds": tick_seconds,
+        "max_speed_m_s": max_speed,
+        "planner_sample_count": planner_sample_count,
+        "planner_seed": planner_seed,
+        "planning_horizon": planning_horizon,
+        "dynamics_max_speed_m_s": dynamics_max_speed,
+        "dynamics_max_acceleration_m_s2": dynamics_max_acceleration,
+    }
+
+
+def _resolve_map_mode(options: Mapping[str, Any], mode: str, *,
+                      has_legacy_voxel_options: bool) -> str:
+    """Resolve the map mode from *options*, validating 2D/mode combinations.
+
+    ``continuous`` is the default for 3D.  Programmatic callers from before the
+    continuous default that omit ``map_mode`` but explicitly request a
+    non-default voxel size or fleet planner keep the legacy voxel behavior; the
+    web form always sends ``map_mode`` explicitly, so no user-facing form
+    depends on that fallback.
+    """
+    raw = options.get("map_mode")
+    explicit = "" if raw is None else str(raw).strip().lower()
+    if explicit:
+        if explicit not in (DEFAULT_MAP_MODE, LEGACY_MAP_MODE):
+            raise ValueError("地图模式必须是 continuous（连续地图）或 voxel（旧版体素）")
+        if mode == "2d" and explicit == DEFAULT_MAP_MODE:
+            raise ValueError(
+                "2D 模式仅支持体素地图（map-mode voxel）；连续地图仅支持 3D 模式"
+            )
+        return explicit
+    if mode == "2d":
+        return LEGACY_MAP_MODE
+    if has_legacy_voxel_options:
+        return LEGACY_MAP_MODE
+    return DEFAULT_MAP_MODE
+
+
 def _format_number(value: int | float) -> str:
     number = float(value)
     if number.is_integer() and abs(number) < 1e16:
@@ -442,14 +643,96 @@ def build_command(options: Mapping[str, Any]) -> list[str]:
     pricing_settings = (
         _pricing_settings(options) if pricing_choice != DEFAULT_PRICING else None
     )
+    facility_choice = _choice_option(
+        options.get("facility_model"), "设施/充电模型", DEFAULT_FACILITY_MODEL,
+        facility_model_names(),
+    )
+    pad_capacity = _integer_option(
+        options.get("pad_capacity"), "起降位默认容量", DEFAULT_PAD_CAPACITY,
+        1, 1_000_000,
+    )
+    emergency_choice = _choice_option(
+        options.get("emergency_model"), "应急模型", DEFAULT_EMERGENCY_MODEL,
+        emergency_model_names(),
+    )
+    settlement_choice = _choice_option(
+        options.get("settlement_model"), "结算模型", DEFAULT_SETTLEMENT_MODEL,
+        settlement_model_names(),
+    )
+    settlement_settings = (
+        _settlement_settings(options)
+        if settlement_choice != DEFAULT_SETTLEMENT_MODEL else None
+    )
+    raw_profiles_file = str(options.get("drone_profiles_file") or "").strip()
+
+    # Backward compatibility for programmatic callers from before continuous
+    # became the default: an explicit non-default voxel size or fleet planner
+    # without ``map_mode`` still selects the legacy voxel engine.
+    has_legacy_voxel_options = (
+        voxel_size != 1.0
+        or fleet_planner != "space_time_astar"
+    )
+    map_mode = _resolve_map_mode(
+        options, mode, has_legacy_voxel_options=has_legacy_voxel_options
+    )
+    continuous_settings: dict[str, Any] | None = None
+    drone_profiles_file: str | None = None
+    if map_mode == "continuous":
+        if fleet_planner != "space_time_astar":
+            raise ValueError(
+                "连续地图模式不支持机队规划器切换；请使用 space_time_astar "
+                "或改用 voxel 地图模式"
+            )
+        if admission_policy != "hysteresis":
+            raise ValueError(
+                "连续地图模式不支持准入策略切换；请使用 hysteresis "
+                "或改用 voxel 地图模式"
+            )
+        if collision_choice not in (DEFAULT_COLLISION, "continuous"):
+            raise ValueError(
+                "连续地图模式仅支持 voxel 或 continuous 碰撞模型"
+            )
+        if emergency_choice == "basic":
+            if resource_choice == DEFAULT_RESOURCE:
+                raise ValueError(
+                    "emergency_model basic 需要启用 resource_model（不能为 none）"
+                )
+            if facility_choice != "basic":
+                raise ValueError(
+                    "emergency_model basic 需要 facility_model basic（启用设施/充电）"
+                )
+        if raw_profiles_file and resource_choice == DEFAULT_RESOURCE:
+            raise ValueError(
+                "drone_profiles_file 需要启用 resource_model（不能为 none）"
+            )
+        if raw_profiles_file:
+            drone_profiles_file = resolve_drone_profiles_file(raw_profiles_file)
+        continuous_settings = _continuous_settings(options)
+    else:
+        selected_continuous_only = [
+            name for name, selected in (
+                ("facility_model", facility_choice != DEFAULT_FACILITY_MODEL),
+                ("pad_capacity", pad_capacity != DEFAULT_PAD_CAPACITY),
+                ("emergency_model", emergency_choice != DEFAULT_EMERGENCY_MODEL),
+                ("settlement_model",
+                 settlement_choice != DEFAULT_SETTLEMENT_MODEL),
+                ("drone_profiles_file", bool(raw_profiles_file)),
+            ) if selected
+        ]
+        if selected_continuous_only:
+            raise ValueError(
+                "运营与结算选项（" + "、".join(selected_continuous_only)
+                + "）仅支持连续地图模式（3D + continuous）；voxel/2D 模式不支持"
+            )
 
     command = [
         sys.executable,
         str(SERVER_SCRIPT),
         "--mode", mode,
+        "--map-mode", map_mode,
     ]
     scene = resolve_scene(options.get("scene"))
-    if mode == "3d":
+    if mode == "3d" and map_mode == "voxel":
         dimensions = scene_dimensions(options.get("scene"))
         if dimensions is not None:
             width, height = dimensions
@@ -477,7 +760,6 @@ def build_command(options: Mapping[str, Any]) -> list[str]:
         "--port", str(port),
         "--drones", str(drones),
         "--hz", _format_number(hz),
-        "--voxel-size", _format_number(voxel_size),
         "--max-altitude", _format_number(max_altitude),
         "--queue-limit", str(queue_limit),
         "--max-wait", str(max_wait),
@@ -485,10 +767,44 @@ def build_command(options: Mapping[str, Any]) -> list[str]:
         "--fleet-planner", fleet_planner,
         "--admission-policy", admission_policy,
     ]
-    if trajectory_choice != DEFAULT_TRAJECTORY:
-        command += ["--trajectory", trajectory_choice]
-    if dynamics_choice != DEFAULT_DYNAMICS:
-        command += ["--dynamics", dynamics_choice]
+    if map_mode == "voxel":
+        command += ["--voxel-size", _format_number(voxel_size)]
+        if trajectory_choice != DEFAULT_TRAJECTORY:
+            command += ["--trajectory", trajectory_choice]
+        if dynamics_choice != DEFAULT_DYNAMICS:
+            command += ["--dynamics", dynamics_choice]
+    else:
+        assert continuous_settings is not None
+        if trajectory_choice != DEFAULT_TRAJECTORY:
+            command += ["--trajectory", trajectory_choice]
+        if dynamics_choice != DEFAULT_DYNAMICS:
+            command += ["--dynamics", dynamics_choice]
+        if continuous_settings["tick_seconds"] != DEFAULT_TICK_SECONDS:
+            command += ["--tick-seconds", _format_number(continuous_settings["tick_seconds"])]
+        if continuous_settings["max_speed_m_s"] != DEFAULT_MAX_SPEED_M_S:
+            command += ["--max-speed", _format_number(continuous_settings["max_speed_m_s"])]
+        if continuous_settings["dynamics_max_speed_m_s"] != DEFAULT_DYNAMICS_MAX_SPEED_M_S:
+            command += [
+                "--dynamics-max-speed",
+                _format_number(continuous_settings["dynamics_max_speed_m_s"]),
+            ]
+        if (continuous_settings["dynamics_max_acceleration_m_s2"]
+                != DEFAULT_DYNAMICS_MAX_ACCELERATION_M_S2):
+            command += [
+                "--dynamics-max-acceleration",
+                _format_number(continuous_settings["dynamics_max_acceleration_m_s2"]),
+            ]
+        if continuous_settings["planner_sample_count"] != DEFAULT_PLANNER_SAMPLE_COUNT:
+            command += [
+                "--planner-sample-count",
+                str(continuous_settings["planner_sample_count"]),
+            ]
+        if continuous_settings["planner_seed"] != DEFAULT_PLANNER_SEED:
+            command += ["--planner-seed", str(continuous_settings["planner_seed"])]
+        if continuous_settings["planning_horizon"] is not None:
+            command += [
+                "--planning-horizon", str(continuous_settings["planning_horizon"]),
+            ]
     if collision_choice != DEFAULT_COLLISION:
         command += ["--collision-model", collision_choice]
     if resource_choice != DEFAULT_RESOURCE:
@@ -501,6 +817,19 @@ def build_command(options: Mapping[str, Any]) -> list[str]:
         assert pricing_settings is not None
         for key, flag, _label, _default, _minimum, _maximum in PRICING_NUMERIC_FIELDS:
             command += [flag, _format_number(pricing_settings[key])]
+    if facility_choice != DEFAULT_FACILITY_MODEL:
+        command += ["--facility-model", facility_choice]
+    if pad_capacity != DEFAULT_PAD_CAPACITY:
+        command += ["--pad-capacity", str(pad_capacity)]
+    if emergency_choice != DEFAULT_EMERGENCY_MODEL:
+        command += ["--emergency-model", emergency_choice]
+    if settlement_choice != DEFAULT_SETTLEMENT_MODEL:
+        command += ["--settlement-model", settlement_choice]
+        assert settlement_settings is not None
+        for key, flag, _label, _default, _minimum, _maximum in SETTLEMENT_NUMERIC_FIELDS:
+            command += [flag, _format_number(settlement_settings[key])]
+    if drone_profiles_file is not None:
+        command += ["--drone-profiles-file", drone_profiles_file]
     for module_name in PLUGIN_MODULES:
         command += ["--plugin-module", module_name]
 
@@ -736,14 +1065,20 @@ def _default_choice(names: list[str], preferred: str) -> str:
     return names[0] if names else ""
 
 
-def _number_input(name: str, label: str, value: int | float, minimum: float, maximum: float,
-                  step: str, hint: str = "") -> str:
+def _number_input(name: str, label: str, value: int | float | str, minimum: float,
+                  maximum: float, step: str, hint: str = "", *,
+                  required: bool = True, placeholder: str = "") -> str:
     hint_html = f'<span class="hint">{html.escape(hint)}</span>' if hint else ""
     max_attribute = f' max="{maximum:g}"' if math.isfinite(maximum) else ""
+    required_attribute = " required" if required else ""
+    placeholder_attribute = (
+        f' placeholder="{html.escape(placeholder, quote=True)}"' if placeholder else ""
+    )
     return (
         f'<label class="field" for="{name}"><span>{html.escape(label)}</span>'
         f'<input id="{name}" name="{name}" type="number" value="{value}" '
-        f'min="{minimum:g}"{max_attribute} step="{step}" required>{hint_html}</label>'
+        f'min="{minimum:g}"{max_attribute} step="{step}"{placeholder_attribute}'
+        f'{required_attribute}>{hint_html}</label>'
     )
 
 
@@ -856,12 +1191,36 @@ def render_page() -> str:
         pricing_models, _default_choice(pricing_models, DEFAULT_PRICING),
         {DEFAULT_PRICING: f"{DEFAULT_PRICING}（不启用/手动）"},
     )
+    facility_models = facility_model_names()
+    emergency_models = emergency_model_names()
+    settlement_models = settlement_model_names()
+    facility_options = _option_tags(
+        facility_models, _default_choice(facility_models, DEFAULT_FACILITY_MODEL),
+        {
+            DEFAULT_FACILITY_MODEL: f"{DEFAULT_FACILITY_MODEL}（不启用设施/充电）",
+            "basic": "basic（启用设施/充电）",
+        },
+    )
+    emergency_options = _option_tags(
+        emergency_models, _default_choice(emergency_models, DEFAULT_EMERGENCY_MODEL),
+        {
+            DEFAULT_EMERGENCY_MODEL: f"{DEFAULT_EMERGENCY_MODEL}（不启用）",
+            "basic": "basic（低电量应急返航/备降）",
+        },
+    )
+    settlement_options = _option_tags(
+        settlement_models, _default_choice(settlement_models, DEFAULT_SETTLEMENT_MODEL),
+        {
+            DEFAULT_SETTLEMENT_MODEL: f"{DEFAULT_SETTLEMENT_MODEL}（不启用）",
+            "basic": "basic（按单成本结算）",
+        },
+    )
 
     numeric = "".join([
         _number_input("port", "会话端口", DEFAULT_NUMBERS["port"], 1, 65535, "1", "会话服务器监听端口"),
         _number_input("drones", "无人机数量", DEFAULT_NUMBERS["drones"], 1, 64, "1", "1–64"),
         _number_input("hz", "仿真频率 (Hz)", 2, 0.01, 120, "any", "墙钟每秒推进的时步数"),
-        _number_input("voxel_size", "体素尺寸 (m)", DEFAULT_NUMBERS["voxel_size"], 0.25, 100, "any", "0.25–100"),
+        _number_input("voxel_size", "体素尺寸 (m)", DEFAULT_NUMBERS["voxel_size"], 0.25, 100, "any", "0.25–100；连续地图模式不使用体素尺寸，此输入在连续模式下禁用"),
         _number_input("max_altitude", "最大高度 (m)", DEFAULT_NUMBERS["max_altitude"], 0.25, 200, "any", "0.25–200"),
         _number_input("queue_limit", "队列上限", DEFAULT_NUMBERS["queue_limit"], 0, 1_000_000, "1", "3D 模式必须 ≥ 1"),
         _number_input("max_wait", "最大等待", DEFAULT_NUMBERS["max_wait"], 0, 1_000_000, "1", "订单最长等待时步数"),
@@ -889,6 +1248,56 @@ def render_page() -> str:
         )
         for key, _flag, label, default, minimum, maximum in PRICING_NUMERIC_FIELDS
     )
+    settlement_numeric = "".join(
+        _number_input(
+            key,
+            label,
+            int(default) if float(default).is_integer() else default,
+            minimum,
+            maximum,
+            "any",
+            f"对应 {_flag}；仅在选择非 none 结算模型时校验并传入",
+        )
+        for key, _flag, label, default, minimum, maximum in SETTLEMENT_NUMERIC_FIELDS
+    )
+    continuous_numeric = "".join([
+        _number_input(
+            "tick_seconds", "连续时步 (s)", DEFAULT_TICK_SECONDS, 0.001, 1_000_000,
+            "any", "每个时步代表的秒数；默认 1.0",
+        ),
+        _number_input(
+            "max_speed_m_s", "最大速度 (m/s)", DEFAULT_MAX_SPEED_M_S, 0.001, 1_000_000,
+            "any", "连续引擎最大飞行速度；默认 2.0",
+        ),
+        _number_input(
+            "dynamics_max_speed_m_s", "动力学最大速度 (m/s)", DEFAULT_DYNAMICS_MAX_SPEED_M_S,
+            0.001, 1_000_000, "any", "仅在选择非 none 动力学模型时生效；默认 2.0",
+        ),
+        _number_input(
+            "dynamics_max_acceleration_m_s2", "动力学最大加速度 (m/s²)",
+            DEFAULT_DYNAMICS_MAX_ACCELERATION_M_S2, 0.001, 1_000_000, "any",
+            "仅在选择非 none 动力学模型时生效；默认 4.0",
+        ),
+        _number_input(
+            "planner_sample_count", "规划采样数", DEFAULT_PLANNER_SAMPLE_COUNT,
+            0, 1_000_000, "1", "连续路径规划自由空间采样数；默认 384",
+        ),
+        _number_input(
+            "planner_seed", "规划随机种子", DEFAULT_PLANNER_SEED,
+            -(2 ** 31), 2 ** 31 - 1, "1", "连续规划确定性种子；默认 0",
+        ),
+        _number_input(
+            "planning_horizon", "规划时域 (ticks，可选)", "", 1, 1_000_000, "1",
+            "留空使用默认规划时域；仅连续模式生效", required=False,
+            placeholder="留空使用默认",
+        ),
+    ])
+    map_mode_options = (
+        f'<option value="{DEFAULT_MAP_MODE}" selected>'
+        f'{DEFAULT_MAP_MODE}（默认，连续地图）</option>'
+        f'<option value="{LEGACY_MAP_MODE}">'
+        f'{LEGACY_MAP_MODE}（旧版 3D 体素兼容）</option>'
+    )
 
     body = (
         '<main class="card">'
@@ -903,10 +1312,13 @@ def render_page() -> str:
         '<option value="3d" selected>3D（城市体素场景）</option>'
         '<option value="2d">2D（内置二维网格）</option>'
         "</select>"
-        '<span class="hint">3D 加载城市体素场景；2D 使用内置二维网格与默认场景。</span></div>'
+        '<span class="hint">3D 默认使用连续地图引擎并加载城市场景；2D 使用内置二维网格、默认场景与旧版体素模式。</span></div>'
+        '<div class="row"><label for="map_mode">地图模式</label>'
+        f'<select id="map_mode" name="map_mode">{map_mode_options}</select>'
+        '<span class="hint">3D 默认 continuous（世界米制坐标的连续地图）；voxel 为旧版体素兼容模式，保留体素尺寸与规划器切换。轨迹平滑器与动力学模型在 continuous 与 voxel 三维模式下均可用。2D 模式仅支持 voxel，切换时会自动禁用本项。</span></div>'
         '<div class="row"><label for="scene">三维场景</label>'
         f'<select id="scene" name="scene">{scene_options}</select>'
-        '<span class="hint">仅列出 scenarios/ 中形如 UrbanScene 的 JSON；“默认”沿用服务端默认场景。</span></div>'
+        '<span class="hint">仅列出 scenarios/ 中形如 UrbanScene 的 JSON；“默认”沿用服务端默认场景。连续模式会自动填入最大高度与推荐无人机数量；体素尺寸推荐仅在 voxel 模式生效。</span></div>'
         '<div class="row"><label for="scene_custom">自定义场景路径</label>'
         '<input id="scene_custom" name="scene_custom" type="text" placeholder="scenarios/custom_scene.json">'
         '<span class="hint">非空时优先于上面的下拉选择；相对路径相对于项目根目录或 scenarios/ 目录，支持 UrbanScene JSON、GeoJSON 与 CityJSON（含 3DBAG FeatureCollection）。</span></div>'
@@ -917,22 +1329,26 @@ def render_page() -> str:
         '<span class="hint">可选项来自服务端策略注册表，包含 python、greedy 与市场化 auction / contract_net 等；scipy、ortools 需要相应可选依赖已安装。新注册的分派策略会自动出现在此下拉中。</span></div>'
         '<div class="row"><label for="fleet_planner">机队规划器</label>'
         f'<select id="fleet_planner" name="fleet_planner">{planner_options}</select>'
-        '<span class="hint">对应 run_session_server.py 的 --fleet-planner；可选项来自机队规划器注册表，新注册的规划器会自动出现。</span></div>'
+        '<span class="hint">对应 run_session_server.py 的 --fleet-planner；可选项来自机队规划器注册表，新注册的规划器会自动出现。连续地图模式固定为 space_time_astar，此下拉在连续模式下禁用；仅 voxel 模式可切换。</span></div>'
         '<div class="row"><label for="admission_policy">准入策略</label>'
         f'<select id="admission_policy" name="admission_policy">{admission_options}</select>'
-        '<span class="hint">对应 run_session_server.py 的 --admission-policy；可选项来自准入策略注册表，新注册的策略会自动出现。</span></div>'
+        '<span class="hint">对应 run_session_server.py 的 --admission-policy；可选项来自准入策略注册表，新注册的策略会自动出现。连续地图模式固定为 hysteresis，此下拉在连续模式下禁用；仅 voxel 模式可切换。</span></div>'
         '<div class="row"><label for="trajectory">轨迹平滑器</label>'
         f'<select id="trajectory" name="trajectory">{trajectory_options}</select>'
-        f'<span class="hint">对应 --trajectory；选项来自平滑器注册表，新注册的平滑器会自动出现。默认 {DEFAULT_TRAJECTORY}（不启用），仅在选择非默认项时才传入 --trajectory。</span></div>'
+        f'<span class="hint">对应 --trajectory；选项来自平滑器注册表，新注册的平滑器会自动出现。默认 {DEFAULT_TRAJECTORY}（不启用），仅在选择非默认项时才传入 --trajectory。三维 continuous 与 voxel 模式均支持。</span></div>'
         '<div class="row"><label for="dynamics">动力学模型</label>'
         f'<select id="dynamics" name="dynamics">{dynamics_options}</select>'
-        f'<span class="hint">对应 --dynamics；选项来自动力学模型注册表，新注册的模型会自动出现。默认 {DEFAULT_DYNAMICS}（不启用），仅在选择非默认项时才传入 --dynamics。</span></div>'
+        f'<span class="hint">对应 --dynamics；选项来自动力学模型注册表，新注册的模型会自动出现。默认 {DEFAULT_DYNAMICS}（不启用），仅在选择非默认项时才传入 --dynamics。三维 continuous 与 voxel 模式均支持。</span></div>'
         '<div class="row"><label for="collision_model">碰撞模型</label>'
         f'<select id="collision_model" name="collision_model">{collision_options}</select>'
-        '<span class="hint">对应 --collision-model；选项来自碰撞模型注册表，新注册的名称会自动出现。默认 voxel（不启用，仅体素网格）；continuous 为连续 AABB 查询层。当前它只用于轨迹/物理运动校验，规划器仍基于体素网格；仅在选择非默认项时才传入 --collision-model。</span></div>'
+        '<span class="hint">对应 --collision-model；选项来自碰撞模型注册表，新注册的名称会自动出现。默认 voxel（不启用，仅体素网格）；continuous 为连续 AABB 查询层。当前它只用于轨迹/物理运动校验，规划器仍基于体素网格；仅在选择非默认项时才传入 --collision-model。连续地图模式仅接受 voxel/continuous，此下拉在连续模式下禁用；仅 voxel 模式可切换。</span></div>'
         "</fieldset>"
         "<fieldset><legend>数值参数</legend>"
         f'<div class="grid">{numeric}</div>'
+        "</fieldset>"
+        "<fieldset><legend>连续地图参数（仅连续模式生效）</legend>"
+        f'<div class="grid">{continuous_numeric}</div>'
+        '<p class="hint">以上参数分别对应服务端 --tick-seconds、--max-speed、--dynamics-max-speed、--dynamics-max-acceleration、--planner-sample-count、--planner-seed 与可选的 --planning-horizon；仅在 continuous 模式且取值不同于服务端默认值时传入。voxel/2D 模式下这些输入被禁用且不会传给会话服务器。</p>'
         "</fieldset>"
         "<fieldset><legend>资源模型（载荷 / 电池）</legend>"
         '<div class="row"><label for="resource_model">资源模型</label>'
@@ -948,6 +1364,26 @@ def render_page() -> str:
         f'<div class="grid">{pricing_numeric}</div>'
         '<p class="hint">以上参数对应服务端 --pricing-base-fare、--pricing-per-meter、--pricing-weight-fee-per-kg 与 --pricing-priority-surcharge；仅在选择非 manual 定价模型时校验并传给会话服务器。启用自动定价后会用公式计算值覆盖订单传入的 reward。</p>'
         "</fieldset>"
+        "<fieldset><legend>运营与结算（连续地图）</legend>"
+        '<div class="row"><label for="facility_model">设施/充电模型</label>'
+        f'<select id="facility_model" name="facility_model">{facility_options}</select>'
+        '<span class="hint">对应 --facility-model；选项来自 facility_model_names()。默认 none（不启用设施/充电）保持旧版行为；选择 basic 启用 home pad、占用与充电，仅连续 3D 模式支持，非默认时传入。</span></div>'
+        f'<div class="grid">{_number_input("pad_capacity", "起降位默认容量", DEFAULT_PAD_CAPACITY, 1, 1_000_000, "1", "正整数，默认 1；场景 pad 未显式声明 capacity 时使用；仅连续模式生效，非默认时传 --pad-capacity")}</div>'
+        '<div class="row"><label for="emergency_model">应急模型</label>'
+        f'<select id="emergency_model" name="emergency_model">{emergency_options}</select>'
+        '<span class="hint">对应 --emergency-model；选项来自 emergency_model_names()。默认 none（不启用）；basic 启用低电量应急返航/备降，需要同时启用资源模型（resource_model 非 none）和 basic 设施/充电模型。</span></div>'
+        '<div class="row"><label for="settlement_model">结算/成本模型</label>'
+        f'<select id="settlement_model" name="settlement_model">{settlement_options}</select>'
+        '<span class="hint">对应 --settlement-model；选项来自结算模型名称（none/basic）。默认 none（不启用）保持旧版收入/罚金口径；选择非 none 时同时传入下面的八项费率，仅连续 3D 模式支持。</span></div>'
+        f'<div class="grid">{settlement_numeric}</div>'
+        '<div class="row"><label for="drone_profiles_file">无人机 profile 文件（可选）</label>'
+        '<input id="drone_profiles_file" name="drone_profiles_file" type="text" placeholder="例如 profiles.json">'
+        '<span class="hint">对应 --drone-profiles-file；仅连续 3D 模式且资源模型非 none 时可用。文件必须是 JSON 列表：每个元素是一架无人机的 profile 对象，顺序对应无人机编号，元素数必须等于无人机数量；可覆盖 payload_capacity_kg、battery_capacity_wh、energy_per_meter_wh、payload_energy_factor、battery_reserve_fraction、idle_recharge_wh_per_tick，并可选字符串 label。省略的字段继承资源模型参数，未知字段会被服务端拒绝；相对路径相对于项目根目录。</span></div>'
+        '<p class="hint">以上运营与结算选项仅连续 3D 模式可用；voxel/2D 模式下这些控件被禁用且不会传参。'
+        '对应服务端 --facility-model、--pad-capacity、--emergency-model、--settlement-model、八项 --settlement-* 费率与 --drone-profiles-file；'
+        '默认 none / pad 容量 1 时不传对应开关，结算模型为 none 时不校验也不传费率。'
+        'emergency basic 的前置条件（资源模型非 none 且设施模型 basic）与 profile 文件的资源模型前置条件会在启动前校验。</p>'
+        "</fieldset>"
         '<fieldset><legend>扩展模块（Launcher modules）</legend>'
         '<p class="hint">分派策略、机队规划器、准入策略、轨迹平滑器与动力学模型已在上方下拉中选择，'
         "其选项由代码中的注册表自动发现；在 run_session_server.py 中新增已注册的模型后刷新本页即可，无需修改启动器。"
@@ -959,22 +1395,58 @@ def render_page() -> str:
         "</form>"
         "<script>"
         "(function(){"
+        "const mode=document.getElementById('mode');"
+        "const mapMode=document.getElementById('map_mode');"
         "const scene=document.getElementById('scene');"
         "const custom=document.getElementById('scene_custom');"
         "const voxel=document.getElementById('voxel_size');"
         "const altitude=document.getElementById('max_altitude');"
         "const drones=document.getElementById('drones');"
+        "const continuousControls=['tick_seconds','max_speed_m_s','dynamics_max_speed_m_s','dynamics_max_acceleration_m_s2','planner_sample_count','planner_seed','planning_horizon',"
+        "'facility_model','pad_capacity','emergency_model','settlement_model',"
+        "'settlement_energy_per_meter','settlement_battery_depreciation_per_meter','settlement_charging_fee_per_order','settlement_maintenance_fee_per_order','settlement_pad_fee_per_order','settlement_insurance_fee_per_order','settlement_labor_fee_per_order','settlement_commission_rate',"
+        "'drone_profiles_file']"
+        ".map(function(id){return document.getElementById(id);}).filter(Boolean);"
+        "const voxelOnly=['voxel_size','fleet_planner','admission_policy','collision_model']"
+        ".map(function(id){return document.getElementById(id);}).filter(Boolean);"
         "if(!scene)return;"
+        "function effectiveMapMode(){"
+        "if(mode&&mode.value==='2d')return 'voxel';"
+        "return mapMode?mapMode.value:'continuous';"
+        "}"
         "function apply(){"
         "if(custom&&custom.value.trim())return;"
         "const option=scene.selectedOptions&&scene.selectedOptions[0];"
         "if(!option)return;"
-        "if(option.dataset.voxelSize&&voxel)voxel.value=option.dataset.voxelSize;"
+        "const voxelMode=effectiveMapMode()==='voxel';"
+        "if(voxelMode&&option.dataset.voxelSize&&voxel)voxel.value=option.dataset.voxelSize;"
         "if(option.dataset.maxAltitude&&altitude)altitude.value=option.dataset.maxAltitude;"
         "if(option.dataset.drones&&drones)drones.value=option.dataset.drones;"
         "}"
-        "scene.addEventListener('change',apply);"
+        "function syncMapMode(){"
+        "const is2d=mode&&mode.value==='2d';"
+        "if(mapMode){"
+        "if(is2d){"
+        "if(!mapMode.dataset.saved3d)mapMode.dataset.saved3d=mapMode.value;"
+        "mapMode.value='voxel';mapMode.disabled=true;"
+        "}else{"
+        "mapMode.disabled=false;"
+        "if(mapMode.dataset.saved3d){mapMode.value=mapMode.dataset.saved3d;delete mapMode.dataset.saved3d;}"
+        "}"
+        "}"
+        "const continuous=effectiveMapMode()==='continuous';"
+        "voxelOnly.forEach(function(el){el.disabled=!continuous;});"
+        "continuousControls.forEach(function(el){el.disabled=!continuous;});"
         "apply();"
+        "}"
+        "if(mode)mode.addEventListener('change',syncMapMode);"
+        "if(mapMode)mapMode.addEventListener('change',function(){"
+        "if(mode&&mode.value==='3d')mapMode.dataset.saved3d=mapMode.value;"
+        "syncMapMode();"
+        "});"
+        "scene.addEventListener('change',apply);"
+        "if(custom)custom.addEventListener('input',apply);"
+        "syncMapMode();"
         "})();"
         "</script>"
         "</main>"
@@ -1010,8 +1482,11 @@ def options_from_form(form: Mapping[str, list[str]]) -> dict[str, Any]:
         values = form.get(key)
         return str(values[0]).strip() if values else ""
 
+    mode = first("mode") or "3d"
+    default_map_mode = LEGACY_MAP_MODE if mode == "2d" else DEFAULT_MAP_MODE
     options: dict[str, Any] = {
-        "mode": first("mode") or "3d",
+        "mode": mode,
+        "map_mode": first("map_mode") or default_map_mode,
         "scene": first("scene_custom") or first("scene"),
         "solver": first("solver") or "python",
         "fleet_planner": first("fleet_planner") or "space_time_astar",
@@ -1041,6 +1516,11 @@ def options_from_form(form: Mapping[str, list[str]]) -> dict[str, Any]:
         or _format_number(pricing.DEFAULT_WEIGHT_FEE_PER_KG),
         "pricing_priority_surcharge": first("pricing_priority_surcharge")
         or _format_number(pricing.DEFAULT_PRIORITY_SURCHARGE),
+        "facility_model": first("facility_model") or DEFAULT_FACILITY_MODEL,
+        "pad_capacity": first("pad_capacity") or str(DEFAULT_PAD_CAPACITY),
+        "emergency_model": first("emergency_model") or DEFAULT_EMERGENCY_MODEL,
+        "settlement_model": first("settlement_model") or DEFAULT_SETTLEMENT_MODEL,
+        "drone_profiles_file": first("drone_profiles_file"),
         "port": first("port") or str(DEFAULT_SESSION_PORT),
         "drones": first("drones") or "5",
         "hz": first("hz") or "2",
@@ -1048,8 +1528,19 @@ def options_from_form(form: Mapping[str, list[str]]) -> dict[str, Any]:
         "max_altitude": first("max_altitude") or "20",
         "queue_limit": first("queue_limit") or "32",
         "max_wait": first("max_wait") or "120",
+        "tick_seconds": first("tick_seconds") or _format_number(DEFAULT_TICK_SECONDS),
+        "max_speed_m_s": first("max_speed_m_s") or _format_number(DEFAULT_MAX_SPEED_M_S),
+        "dynamics_max_speed_m_s": first("dynamics_max_speed_m_s")
+        or _format_number(DEFAULT_DYNAMICS_MAX_SPEED_M_S),
+        "dynamics_max_acceleration_m_s2": first("dynamics_max_acceleration_m_s2")
+        or _format_number(DEFAULT_DYNAMICS_MAX_ACCELERATION_M_S2),
+        "planner_sample_count": first("planner_sample_count") or str(DEFAULT_PLANNER_SAMPLE_COUNT),
+        "planner_seed": first("planner_seed") or str(DEFAULT_PLANNER_SEED),
+        "planning_horizon": first("planning_horizon"),
         "modules": [str(value) for value in form.get("modules", []) if str(value).strip()],
     }
+    for key, _flag, _label, default, _minimum, _maximum in SETTLEMENT_NUMERIC_FIELDS:
+        options[key] = first(key) or _format_number(default)
     return options
 
 

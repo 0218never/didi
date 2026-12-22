@@ -1,16 +1,16 @@
 # Local validation report
 
-Recorded 2026-12-15T23:48:23.762151+08:00 (Asia/Shanghai).
+Recorded 2026-12-22T18:00:51.761413+08:00 (Asia/Shanghai).
 
 | Command | Exit | Seconds | Passed | Skipped |
 |---|---:|---:|---:|---:|
-| `E:\Program Files\Python310\python.exe -m unittest discover -s tests -v` | 0 | 55.07 | 362 | 7 |
-| `E:\桌面\ds-didi\.venv\Scripts\python.exe -m unittest discover -s tests -v` | 0 | 56.694 | 369 | 0 |
-| `E:\Program Files\Python310\python.exe -m compileall -q -x (^|[\\/])(\.venv|\.git|node_modules|browser-tools)([\\/]|$) .` | 0 | 1.291 | — | — |
-| `node --check drone_swarm_sim/static/city.js` | 0 | 0.072 | — | — |
-| `node --check scripts/browser_smoke.cjs` | 0 | 0.071 | — | — |
-| `E:\Program Files\Python310\python.exe benchmark_urban.py --ticks 120 --seeds 3` | 0 | 50.824 | — | — |
-| `E:\Program Files\Python310\python.exe benchmark.py` | 0 | 8.018 | — | — |
+| `E:\Program Files\Python310\python.exe -m unittest discover -s tests -v` | 0 | 78.9 | 606 | 8 |
+| `E:\桌面\ds-didi\.venv\Scripts\python.exe -m unittest discover -s tests -v` | 0 | 90.162 | 614 | 0 |
+| `E:\Program Files\Python310\python.exe -m compileall -q -x (^|[\\/])(\.venv|\.git|node_modules|browser-tools)([\\/]|$) .` | 0 | 2.246 | — | — |
+| `node --check drone_swarm_sim/static/city.js` | 0 | 0.162 | — | — |
+| `node --check scripts/browser_smoke.cjs` | 0 | 0.108 | — | — |
+| `E:\Program Files\Python310\python.exe benchmark_urban.py --ticks 120 --seeds 3` | 0 | 64.638 | — | — |
+| `E:\Program Files\Python310\python.exe benchmark.py` | 0 | 11.869 | — | — |
 
 ## Asset checks
 
@@ -33,8 +33,8 @@ Recorded 2026-12-15T23:48:23.762151+08:00 (Asia/Shanghai).
     "max": 1.0
   },
   "tick_p95_ms": {
-    "min": 3.1256,
-    "max": 185.9519
+    "min": 5.0189,
+    "max": 236.9043
   },
   "backlog_final": {
     "min": 0,
@@ -50,7 +50,7 @@ Recorded 2026-12-15T23:48:23.762151+08:00 (Asia/Shanghai).
 
 ```json
 {
-  "finished": "2026-12-15T15:41:31.809Z",
+  "finished": "2026-12-16T05:58:29.507Z",
   "passed": true,
   "checks": 35,
   "passed_checks": 35,

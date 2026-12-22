@@ -8,7 +8,7 @@ function check(name,value,detail){report.checks.push({name,passed:!!value,detail
 async function api(route,body){const r=await fetch(base+route,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const v=await r.json();if(!r.ok)throw Error(route+' '+JSON.stringify(v));return v}
 async function until(fn,ms=15000){const start=Date.now();while(Date.now()-start<ms){if(await fn())return;await sleep(80)}throw Error('condition timeout')}
 (async()=>{let server,browser;try{
-server=spawn('python',['run_session_server.py','--port','8878','--scene','scenarios/source_city.json','--voxel-size','5','--max-altitude','150','--hz','6'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});for(const s of [server.stdout,server.stderr])s.on('data',d=>report.serverLog+=d);server.on('error',e=>report.serverLog+=e.message);
+server=spawn('python',['run_session_server.py','--port','8878','--map-mode','voxel','--scene','scenarios/source_city.json','--voxel-size','5','--max-altitude','150','--hz','6'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});for(const s of [server.stdout,server.stderr])s.on('data',d=>report.serverLog+=d);server.on('error',e=>report.serverLog+=e.message);
 await until(async()=>{try{return !!(await api('/api/state'))}catch{return false}},20000);
 browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--use-angle=swiftshader','--enable-webgl','--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1512,height:1080}});page.on('pageerror',e=>report.pageErrors.push(e.message));page.on('console',m=>{if(m.type()==='error')report.consoleErrors.push(m.text())});

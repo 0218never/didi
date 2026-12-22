@@ -36,7 +36,12 @@
           "resource_energy_per_meter_wh": 1,
           "resource_payload_energy_factor": 0.1,
           "resource_battery_reserve_fraction": 0.1,
-          "resource_idle_recharge_wh_per_tick": 2
+          "resource_idle_recharge_wh_per_tick": 2,
+          "pricing_model": "manual",
+          "pricing_base_fare": 5,
+          "pricing_per_meter": 0.2,
+          "pricing_weight_fee_per_kg": 2,
+          "pricing_priority_surcharge": 0.2
         }
       }
     },
@@ -55,10 +60,10 @@
       "name": "rendered axis-aligned segments and common fleet phase",
       "passed": true,
       "detail": {
-        "samples": 142,
-        "frameSamples": 60,
-        "movingSamples": 102,
-        "multiMoving": 34,
+        "samples": 101,
+        "frameSamples": 39,
+        "movingSamples": 66,
+        "multiMoving": 22,
         "maxPhaseSpread": 0
       }
     },
@@ -203,5 +208,5 @@
     ]
   ],
   "passed": true,
-  "finished": "2026-12-15T14:55:57.493Z"
+  "finished": "2026-12-16T05:55:56.703Z"
 }
